@@ -59,3 +59,8 @@ cd ~/luku/backend
 ```
 
 ## Registo
+- 2026-12-09: `migrate` + `db:seed`. O SMTP é `smtp.hostinger.com:465` com remetente `ola@luku.ao`, porque a Hostinger recusa `nao-responder@`. Os 2 operadores foram criados, mas os links "definir senha" expiram em 60 min: reenviar no passo 9.
+- menus.ao: 39 restaurantes, 6 252 pratos, 3 225 com foto. A Hostinger matou o processo no 97/109 e, ao relançá-lo, ficaram 2 a correr: 5 restaurantes duplicados, já apagados. Nunca correr 2 importações ao mesmo tempo.
+- Ingredientes: já vêm da importação (1 940 pratos), o `menus-ao:ingredients` não acrescentou nenhum.
+- Coordenadas: novo `menus-ao:geo` com `database/data/menus-ao-geo.json` (tirado do mapa de revisão): 38 repostas, o 16 à Esquina continua por localizar.
+- Fica para o passo 9: o GEP (o dono regista-se, aprova-se em `/sistema`, depois `menu:import-file`). A Fly guarda os dados até 2027-01-09, mas só os devolve com as faturas pagas na totalidade.

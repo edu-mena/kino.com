@@ -10,7 +10,7 @@ Faz um passo por sessão: cola o prompt do passo e, quando ele terminar, faz `/c
 - [x] 5: frontend com Pusher
 - [x] 6: scripts de dados (exportar da Fly e reconstruir)
 - [x] 7: preparar a Hostinger e publicar em manutenção
-- [ ] 8A: importar os dados da Fly, **ou** 8B: reconstruir sem eles
+- [x] 8B: base reconstruída sem os dados da Fly (o 8A ainda é possível se a Fly reativar até 2027-01-09)
 - [ ] 9: abrir ao público, frontend e monitorização
 
 ## Tarefas tuas, em paralelo
