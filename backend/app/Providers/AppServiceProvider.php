@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Restaurant;
+use App\Support\DrainQueueAfterResponse;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -40,6 +41,10 @@ class AppServiceProvider extends ServiceProvider
 
             return $restaurant;
         });
+
+        // Hostinger (sem worker permanente): os trabalhos da fila correm logo
+        // a seguir à resposta HTTP. Desligado por omissão (Fly = Horizon).
+        $this->app->make(DrainQueueAfterResponse::class)->registerIfEnabled();
 
         // A API não tem UI própria de "definir senha" — aponta o link do
         // email de reset para a página correspondente no frontend (staff/

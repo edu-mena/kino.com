@@ -263,3 +263,14 @@ Schedule::call(fn () => app(EngagementNotifier::class)->sendWinBack())
 // Página de estado: o agregado diário não precisa de mais de 120 dias.
 Schedule::call(fn () => DB::table('status_daily')->where('date', '<', now()->subDays(120)->toDateString())->delete())
     ->name('status:prune-daily')->dailyAt('03:50')->onOneServer();
+
+// Hostinger (SCHEDULE_QUEUE_WORKER=true): sem Horizon nem processo
+// `scheduler`, o cron só corre o `schedule:run`. A fila `database` drena-se
+// logo a seguir a cada resposta HTTP (QUEUE_DRAIN_AFTER_RESPONSE); isto apanha
+// o que sobrar e as novas tentativas. Via config, nunca env(): com
+// `config:cache` o env() devolve null.
+if (config('queue.schedule_worker')) {
+    Schedule::command('queue:work database --queue=default --stop-when-empty --max-time=50 --tries=3')
+        ->everyMinute()->withoutOverlapping(5);
+    Schedule::command('status:check --quiet')->everyMinute()->withoutOverlapping(2);
+}

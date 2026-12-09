@@ -26,6 +26,10 @@ return [
     'api_url' => env('STATUS_API_URL', rtrim((string) env('APP_URL', 'https://api.luku.ao'), '/').'/api/v1/restaurants?per_page=1'),
     'http_timeout' => (int) env('STATUS_HTTP_TIMEOUT', 8),
 
+    // Fila `database` (Hostinger): minutos que o trabalho pendente mais
+    // antigo pode esperar antes de "Notificações" contar como com problemas.
+    'queue_max_wait_minutes' => (int) env('STATUS_QUEUE_MAX_WAIT', 5),
+
     // Minutos de falha contínua antes de avisar os utilizadores (o operador
     // é avisado logo no primeiro minuto) e minutos estáveis antes de dar o
     // incidente por resolvido.

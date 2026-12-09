@@ -28,3 +28,8 @@
 7. Corre os testes afetados e, no fim, a suite completa em MariaDB.
 
 ## Registo
+- 2026-12-09: as 6 tabelas já existiam (`0001_01_01_*`). Drenagem em `App\Support\DrainQueueAfterResponse`, ligada no `AppServiceProvider` só fora da consola; as flags estão em `config/queue.php` (`drain_after_response`, `schedule_worker`), porque com `config:cache` um `env()` no `routes/console.php` dava null.
+- Status: Redis e Horizon só com a fila `redis`/`failover`, como já acontecia no Fly; não existia verificação do Reverb. Com a fila `database`, um job pendente (por reservar, ou reservado há mais que o `retry_after`) há mais de `STATUS_QUEUE_MAX_WAIT`=5 min faz falhar `queue`, e "Notificações" passa a ter problemas. Não há um estado "degradado" à parte.
+- Pusher: o Laravel 13 não tem `Broadcast::fake`, por isso o teste usa o driver `pusher` real com um handler Guzzle simulado (assinatura HMAC no `/broadcasting/auth` e `notification.created` enviado para `api-eu.pusher.com`).
+- `.env.hostinger.example` sem `FILESYSTEM_DISK`/`DOCUMENTS_DISK`/`R2_*` (ficam para o passo 4) e sem `DB_URL`. `PUSHER_HOST/PORT/SCHEME` ficam de fora porque, vazios, estragavam o host e a porta calculados.
+- Suite MariaDB 545/545; os testes afetados também passam em Postgres (20/20).

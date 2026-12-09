@@ -52,21 +52,55 @@ class HealthChecks
         }
     }
 
-    /** Com Redis (produção) a fila é o Horizon: tem de haver pelo menos um
-     * supervisor vivo, senão os trabalhos (push, emails) ficam parados. */
+    /**
+     * Só verifica o que está configurado (na Hostinger não há Redis, Horizon
+     * nem Reverb):
+     * - fila com Redis (Fly, `redis`/`failover`): a fila é o Horizon, tem de
+     *   haver pelo menos um supervisor vivo, senão os trabalhos (push,
+     *   emails) ficam parados;
+     * - fila `database` (Hostinger): o trabalho pendente mais antigo não pode
+     *   esperar mais de `status.queue_max_wait_minutes` — se esperar, nem a
+     *   drenagem depois da resposta nem o cron o apanharam.
+     */
     private function checkQueue(): void
     {
         $default = config('queue.default');
         $usesRedis = $default === 'redis'
             || ($default === 'failover' && in_array('redis', (array) config('queue.connections.failover.connections'), true));
-        if (! $usesRedis) {
-            return; // `sync`/`database`: sem processo separado a vigiar
+
+        if ($usesRedis) {
+            Redis::connection()->ping();
+
+            if (app(MasterSupervisorRepository::class)->all() === []) {
+                throw new \RuntimeException('Nenhum supervisor do Horizon ativo — a fila não está a ser processada.');
+            }
+
+            return;
         }
 
-        Redis::connection()->ping();
+        if ($default === 'database') {
+            $this->checkDatabaseQueueBacklog();
+        }
+    }
 
-        if (app(MasterSupervisorRepository::class)->all() === []) {
-            throw new \RuntimeException('Nenhum supervisor do Horizon ativo — a fila não está a ser processada.');
+    /** Pendente = por reservar, ou reservado há mais que o `retry_after` (o
+     * processo que o tinha morreu e outro worker ainda não o apanhou). */
+    private function checkDatabaseQueueBacklog(): void
+    {
+        $queue = (array) config('queue.connections.database');
+        $now = now()->getTimestamp();
+        $retryAfter = (int) ($queue['retry_after'] ?? 90);
+
+        $oldest = DB::connection($queue['connection'] ?? null)
+            ->table($queue['table'] ?? 'jobs')
+            ->where('available_at', '<=', $now)
+            ->where(fn ($q) => $q->whereNull('reserved_at')->orWhere('reserved_at', '<=', $now - $retryAfter))
+            ->min('available_at');
+
+        $maxWait = (int) config('status.queue_max_wait_minutes', 5);
+        if ($oldest !== null && $now - (int) $oldest > $maxWait * 60) {
+            $minutes = intdiv($now - (int) $oldest, 60);
+            throw new \RuntimeException("Fila atrasada: o trabalho pendente mais antigo espera há {$minutes} min (o cron com o schedule:run está a correr?).");
         }
     }
 

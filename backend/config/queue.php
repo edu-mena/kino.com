@@ -15,6 +15,16 @@ return [
 
     'default' => env('QUEUE_CONNECTION', 'database'),
 
+    // Hostinger (sem processos permanentes): um pedido HTTP que pôs
+    // trabalhos na fila processa-os logo a seguir à resposta — ver
+    // App\Support\DrainQueueAfterResponse. Desligado no Fly (Horizon).
+    'drain_after_response' => (bool) env('QUEUE_DRAIN_AFTER_RESPONSE', false),
+
+    // Hostinger: o cron só corre o `schedule:run`, por isso é a agenda que
+    // processa o resto da fila e corre o `status:check` a cada minuto (ver
+    // routes/console.php). No Fly isso é o processo `scheduler` (fly.toml).
+    'schedule_worker' => (bool) env('SCHEDULE_QUEUE_WORKER', false),
+
     /*
     |--------------------------------------------------------------------------
     | Queue Connections
