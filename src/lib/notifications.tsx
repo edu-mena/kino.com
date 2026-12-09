@@ -436,9 +436,11 @@ function MockNotificationsProvider({ children }: { children: ReactNode }) {
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
 }
 
-/** Com tempo real (Reverb) configurado, o poll é só uma rede de segurança;
- * sem ele, é o único caminho — por isso bem mais curto. */
-const REALTIME_CONFIGURED = Boolean(import.meta.env["VITE_REVERB_APP_KEY"]);
+/** Com tempo real (Pusher ou Reverb) configurado, o poll é só uma rede de
+ * segurança; sem ele, é o único caminho — por isso bem mais curto. */
+const REALTIME_CONFIGURED = Boolean(
+  import.meta.env["VITE_PUSHER_APP_KEY"] || import.meta.env["VITE_REVERB_APP_KEY"],
+);
 const POLL_MS = REALTIME_CONFIGURED ? 30_000 : 10_000;
 
 /** Evento em tempo real → notificação local, para aparecer JÁ no sino/badge

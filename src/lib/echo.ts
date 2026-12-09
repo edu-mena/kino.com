@@ -3,7 +3,8 @@ import type PusherType from "pusher-js";
 import { API_BASE_URL, hasRealBackend } from "@/lib/api-client";
 
 /**
- * Cliente Reverb (Fase N3) — substitui o poll de 30s por transmissão real:
+ * Cliente de tempo real (Fase N3; Pusher Channels na Hostinger, Reverb no
+ * Fly) — substitui o poll periódico por transmissão real:
  * `NotificationCreated` (backend, ver `app/Events`) chega aqui assim que a
  * notificação é criada, sem esperar o próximo ciclo de poll.
  *
@@ -38,7 +39,9 @@ export type RealtimeNotificationPayload = {
   createdAt: string;
 };
 
-let echo: EchoType<"reverb"> | null = null;
+type EchoClient = EchoType<"pusher"> | EchoType<"reverb">;
+
+let echo: EchoClient | null = null;
 let echoToken: string | null = null;
 let loading: Promise<{ Echo: typeof EchoType; Pusher: typeof PusherType }> | null = null;
 
@@ -49,43 +52,60 @@ function loadEchoLibs() {
   return loading;
 }
 
-/** `null` sem chave configurada — nunca lançado, só registado (ver
- * `getEcho`): faltar `VITE_REVERB_APP_KEY` no ambiente onde o frontend foi
- * publicado é uma falha de configuração externa, não um bug de código, e
- * não pode impedir o resto da app de funcionar (o poll de 30s continua a
- * cobrir as notificações mesmo sem tempo real nenhum). */
-async function getEcho(token: string): Promise<EchoType<"reverb"> | null> {
+let missingKeyWarned = false;
+
+/** Ordem: Pusher (`VITE_PUSHER_APP_KEY`, Hostinger) → Reverb
+ * (`VITE_REVERB_APP_KEY`, Fly) → nenhum. `null` sem chave configurada —
+ * nunca lançado, só registado uma vez: faltar a chave no ambiente onde o
+ * frontend foi publicado é uma falha de configuração externa, não um bug de
+ * código, e não pode impedir o resto da app de funcionar (o poll de 10s
+ * continua a cobrir as notificações mesmo sem tempo real nenhum). */
+async function getEcho(token: string): Promise<EchoClient | null> {
   if (!hasRealBackend || typeof window === "undefined") return null;
   if (echo && echoToken === token) return echo;
 
-  const key = import.meta.env["VITE_REVERB_APP_KEY"] as string | undefined;
-  if (!key) {
-    console.warn(
-      "[echo] VITE_REVERB_APP_KEY não configurada — notificações em tempo real desligadas, a usar só o poll periódico.",
-    );
+  const pusherKey = import.meta.env["VITE_PUSHER_APP_KEY"] as string | undefined;
+  const reverbKey = import.meta.env["VITE_REVERB_APP_KEY"] as string | undefined;
+  if (!pusherKey && !reverbKey) {
+    if (!missingKeyWarned) {
+      missingKeyWarned = true;
+      console.warn(
+        "[echo] VITE_PUSHER_APP_KEY/VITE_REVERB_APP_KEY não configuradas — notificações em tempo real desligadas, a usar só o poll periódico.",
+      );
+    }
     return null;
   }
 
   if (echo) echo.disconnect();
 
+  const authEndpoint = `${API_BASE_URL}/broadcasting/auth`;
   try {
     const { Echo, Pusher } = await loadEchoLibs();
     echoToken = token;
     window.Pusher = Pusher;
-    echo = new Echo<"reverb">({
-      broadcaster: "reverb",
-      key,
-      wsHost: import.meta.env["VITE_REVERB_HOST"] as string,
-      wsPort: Number(import.meta.env["VITE_REVERB_PORT"] ?? 80),
-      wssPort: Number(import.meta.env["VITE_REVERB_PORT"] ?? 443),
-      forceTLS: (import.meta.env["VITE_REVERB_SCHEME"] as string) === "https",
-      enabledTransports: ["ws", "wss"],
-      authEndpoint: `${API_BASE_URL}/broadcasting/auth`,
-      bearerToken: token,
-    });
+    echo = pusherKey
+      ? new Echo<"pusher">({
+          broadcaster: "pusher",
+          key: pusherKey,
+          cluster: (import.meta.env["VITE_PUSHER_APP_CLUSTER"] as string | undefined) ?? "eu",
+          forceTLS: true,
+          authEndpoint,
+          bearerToken: token,
+        })
+      : new Echo<"reverb">({
+          broadcaster: "reverb",
+          key: reverbKey as string,
+          wsHost: import.meta.env["VITE_REVERB_HOST"] as string,
+          wsPort: Number(import.meta.env["VITE_REVERB_PORT"] ?? 80),
+          wssPort: Number(import.meta.env["VITE_REVERB_PORT"] ?? 443),
+          forceTLS: (import.meta.env["VITE_REVERB_SCHEME"] as string) === "https",
+          enabledTransports: ["ws", "wss"],
+          authEndpoint,
+          bearerToken: token,
+        });
     return echo;
   } catch (e) {
-    console.warn("[echo] falhou a ligar ao Reverb — a usar só o poll periódico.", e);
+    console.warn("[echo] falhou a ligar ao tempo real — a usar só o poll periódico.", e);
     echo = null;
     return null;
   }
@@ -112,7 +132,7 @@ export function subscribeToNotifications(
   onEvent: (payload: RealtimeNotificationPayload) => void,
 ): () => void {
   let cancelled = false;
-  let subscribed: { client: EchoType<"reverb">; channelName: string } | null = null;
+  let subscribed: { client: EchoClient; channelName: string } | null = null;
 
   getEcho(token)
     .then((client) => {

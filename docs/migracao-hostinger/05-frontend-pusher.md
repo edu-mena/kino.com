@@ -15,3 +15,7 @@
 5. Não faças merge para o master, porque publicaria o frontend.
 
 ## Registo
+- 2026-12-09: `getEcho` (src/lib/echo.ts) tenta Pusher (`VITE_PUSHER_APP_KEY`, cluster omissão `eu`), depois Reverb, senão `null` com um só aviso; tipo `EchoClient` = `EchoType<"pusher"> | EchoType<"reverb">`.
+- `REALTIME_CONFIGURED` (notifications.tsx) aceita qualquer das duas chaves; sem nenhuma, poll de 10 s. `.env.example` com `VITE_PUSHER_APP_KEY=`/`VITE_PUSHER_APP_CLUSTER=eu`.
+- Não havia teste do echo nem do `REALTIME_CONFIGURED`. `npx vitest run src/lib`: 180/180; `npm run typecheck`: limpo.
+- Nota para o passo 9: a CSP Report-Only (src/lib/security-headers.ts) só lista o host do Reverb em `connect-src`; não bloqueia o Pusher, mas falta `wss://ws-eu.pusher.com` antes de a CSP ser imposta.
