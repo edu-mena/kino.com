@@ -33,3 +33,8 @@
    - `menu:import-file "<GEP>" database/data/menus/gep.json`. O restaurante GEP tem de existir antes.
 
 ## Registo
+- 2026-12-09: `luku:copy-from-pgsql` testado com a `luku_copy_src` (JSON, maiúsculas, URLs da Tigris nos 2 formatos): 60 tabelas iguais, 9 URLs trocados. A `luku` de desenvolvimento está vazia (só migrations), por isso com ela só deu 0 = 0.
+- `fly-export.ps1` ensaiado contra uma Fly falsa (`fly.cmd` + socat + S3 do rclone): todas as etapas OK, palavra-passe com `@:/#` bem lida, segredos fora do ecrã. Grava `postgres-version.txt` para o `pg_restore` da fase 2.
+- Blocos A a E do 08a corridos tal como estão no .md; o E num servidor simulado (MariaDB 12.3, base já migrada): a importação substitui tudo e a media fica em `storage/app`. Juntei `--no-same-permissions` ao tar, porque o tar do Windows grava 666/777.
+- O dump do MariaDB 12 começa com `/*M!999999\- enable the sandbox mode */`; o cliente da Hostinger (12.3.4) lê-o. Os `cdn.luku.com` que sobram são marcadores do `LukuInstitutionalSeeder` e ficam.
+- 08b: o `DatabaseSeeder` não corre o `DemoRestaurantSeeder`, e o `OperatorSeeder` envia o email "definir senha" no `db:seed`, por isso o `MAIL_*` tem de estar certo antes. Suite (MariaDB): 559/559 (2122 asserções).

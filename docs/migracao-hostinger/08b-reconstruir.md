@@ -23,6 +23,39 @@
    - os QR codes de mesa já impressos deixam de funcionar.
 
 ## Comandos
-(Escritos no passo 6.)
+Correm no SSH da Hostinger, a partir de `~/luku/backend`, com a app em manutenção. Confirmado no passo 6: o `DatabaseSeeder` corre `PaymentMethodSeeder`, `DeliveryPolicySeeder`, `OperatorSeeder`, `LukuInstitutionalSeeder` e `PackageTypeSeeder`, e **não** o `DemoRestaurantSeeder`.
+
+**1. Estrutura e dados base.** O `OperatorSeeder` envia logo o email "definir senha" aos 2 operadores, por isso o `MAIL_*` do `.env` tem de estar certo antes.
+```bash
+cd ~/luku/backend
+/opt/alt/php83/usr/bin/php artisan migrate --force
+/opt/alt/php83/usr/bin/php artisan db:seed --force
+```
+
+**2. Restaurantes do menus.ao.** Demora, por isso corre em segundo plano e sobrevive se o SSH cair. As fotos vão para o disco de media (`MEDIA_DISK=public`).
+```bash
+cd ~/luku/backend
+nohup /opt/alt/php83/usr/bin/php -d memory_limit=512M artisan menus-ao:import > ~/menus-ao-import.log 2>&1 &
+```
+Para acompanhar: `ps -eo args | grep -c "[a]rtisan menus-ao:import"` dá 1 enquanto corre e 0 quando acaba; `tail -5 ~/menus-ao-import.log` mostra o resumo. Os restaurantes ficam invisíveis até serem ativados em `/sistema/importados`.
+
+**3. Ingredientes**, só depois de o passo 2 acabar:
+```bash
+cd ~/luku/backend
+/opt/alt/php83/usr/bin/php artisan menus-ao:ingredients
+```
+
+**4. Cardápio do GEP.** O restaurante GEP tem de existir antes: o dono volta a registar-se e o pedido de parceria é aprovado em `/sistema`. O primeiro argumento é o id ou parte do nome; se aparecerem vários restaurantes, repete com o id. Primeiro corre o ensaio, depois a importação:
+```bash
+cd ~/luku/backend
+/opt/alt/php83/usr/bin/php artisan menu:import-file "GEP" database/data/menus/gep.json --dry-run
+/opt/alt/php83/usr/bin/php artisan menu:import-file "GEP" database/data/menus/gep.json
+```
+
+**5. Contagens:**
+```bash
+cd ~/luku/backend
+/opt/alt/php83/usr/bin/php artisan tinker --execute 'echo json_encode(["users" => App\Models\User::count(), "restaurants" => App\Models\Restaurant::count(), "menu_items" => App\Models\MenuItem::count()]), PHP_EOL;'
+```
 
 ## Registo

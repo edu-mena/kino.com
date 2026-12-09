@@ -8,7 +8,7 @@ Faz um passo por sessão: cola o prompt do passo e, quando ele terminar, faz `/c
 - [x] 3: fila, cache, agenda e Pusher, sem Redis, Horizon nem Reverb
 - [x] 4: ficheiros no disco da Hostinger e vídeo sem ffmpeg
 - [x] 5: frontend com Pusher
-- [ ] 6: scripts de dados (exportar da Fly e reconstruir)
+- [x] 6: scripts de dados (exportar da Fly e reconstruir)
 - [ ] 7: preparar a Hostinger e publicar em manutenção
 - [ ] 8A: importar os dados da Fly, **ou** 8B: reconstruir sem eles
 - [ ] 9: abrir ao público, frontend e monitorização

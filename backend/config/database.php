@@ -99,6 +99,21 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
+        // Origem do `luku:copy-from-pgsql` (cópia de produção Postgres → MariaDB).
+        'pgsql_source' => [
+            'driver' => 'pgsql',
+            'host' => env('SOURCE_DB_HOST', '127.0.0.1'),
+            'port' => env('SOURCE_DB_PORT', '5432'),
+            'database' => env('SOURCE_DB_DATABASE', 'luku_prod'),
+            'username' => env('SOURCE_DB_USERNAME', 'luku'),
+            'password' => env('SOURCE_DB_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => env('SOURCE_DB_SSLMODE', 'prefer'),
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),
