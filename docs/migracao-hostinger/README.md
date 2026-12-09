@@ -4,7 +4,7 @@ Faz um passo por sessão: cola o prompt do passo e, quando ele terminar, faz `/c
 
 ## Estado
 - [x] 1: testes e migrations em MariaDB
-- [ ] 2: código da app portável entre MariaDB e Postgres
+- [x] 2: código da app portável entre MariaDB e Postgres
 - [ ] 3: fila, cache, agenda e Pusher, sem Redis, Horizon nem Reverb
 - [ ] 4: ficheiros no disco da Hostinger e vídeo sem ffmpeg
 - [ ] 5: frontend com Pusher

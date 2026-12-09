@@ -139,7 +139,7 @@ test('reconquista por escalões: 7 dias, depois 14, sem repetir o mesmo escalão
         ->and(notifier()->sendWinBack(CarbonImmutable::parse('2026-10-11 16:00:00')))->toBe(0) // mesmo escalão
         ->and(notifier()->sendWinBack(CarbonImmutable::parse('2026-10-16 16:00:00')))->toBe(1); // 15 dias
 
-    expect(EngagementNotification::pluck('ref')->all())->toBe(['7d-2026-10-01', '14d-2026-10-01']);
+    expect(EngagementNotification::orderBy('id')->pluck('ref')->all())->toBe(['7d-2026-10-01', '14d-2026-10-01']);
 });
 
 test('preferência "Lembretes e novidades" pode ser desligada pela API', function () {

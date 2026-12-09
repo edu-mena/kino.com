@@ -73,7 +73,7 @@ class RestaurantController extends Controller
                         $query->whereJsonContains('fulfillment_modes', $value);
                     }),
                     AllowedFilter::callback('search', function ($query, $value) {
-                        $query->where('name', 'ilike', "%{$value}%");
+                        $query->whereLike('name', "%{$value}%", caseSensitive: false);
                     }),
                 )
                 ->allowedSorts('name', 'rating', 'created_at')

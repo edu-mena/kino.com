@@ -174,7 +174,10 @@ class StatusMonitor
 
         $this->safely(fn () => DB::table('status_daily')->upsert($rows, ['component', 'date'], [
             'total_minutes' => DB::raw('status_daily.total_minutes + 1'),
-            'ok_minutes' => DB::raw('status_daily.ok_minutes + excluded.ok_minutes'),
+            // Valor que se tentou inserir: `excluded.` em Postgres, `VALUES()` em MariaDB/MySQL.
+            'ok_minutes' => DB::raw(DB::getDriverName() === 'pgsql'
+                ? 'status_daily.ok_minutes + excluded.ok_minutes'
+                : 'status_daily.ok_minutes + VALUES(ok_minutes)'),
         ]));
     }
 

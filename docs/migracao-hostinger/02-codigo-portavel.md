@@ -25,3 +25,8 @@
 As duas suites passam, `falhas-mariadb.txt` foi apagado e o commit está feito.
 
 ## Registo
+- 2026-12-09: idempotência com `GET_LOCK(sha1)` antes da transação e `RELEASE_LOCK` no `finally` depois do commit (Postgres mantém `pg_advisory_xact_lock`); se o lock esperar mais de 10 s, a resposta é 409.
+- `ilike` → `whereLike`; fidelização com `SUM(CASE…)`, `CONCAT` só em MariaDB e GROUP BY pelo alias `ckey` (exigido pelo ONLY_FULL_GROUP_BY); `status_daily` usa `VALUES()` em MariaDB; `EngagementNotifier` já usava `insertOrIgnore`.
+- Também: cast `is_demo` → boolean no `Restaurant`; o teste da reconquista passou a ordenar por `id`.
+- Visível em MariaDB (collation `utf8mb4_unicode_ci`): a pesquisa de restaurantes ignora maiúsculas e acentos ("cafe" encontra "Café"); o email é único e o login aceita-o sem distinguir maiúsculas; restaurantes sem avaliação passam para o fim da lista (em Postgres, `rating DESC` punha-os primeiro).
+- Suites completas: MariaDB 536/536, Postgres 536/536.

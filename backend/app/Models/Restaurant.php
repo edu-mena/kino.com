@@ -50,6 +50,7 @@ class Restaurant extends Model
             'rating' => 'decimal:1',
             'qr_style' => 'array',
             'is_published' => 'boolean',
+            'is_demo' => 'boolean',
         ];
     }
 

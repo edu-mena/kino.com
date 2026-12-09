@@ -35,7 +35,7 @@ class ImportMenuFile extends Command
 
         $key = (string) $this->argument('restaurant');
         $matches = Restaurant::query()
-            ->where(fn ($q) => ctype_digit($key) ? $q->where('id', (int) $key) : $q->where('name', 'ilike', "%{$key}%"))
+            ->where(fn ($q) => ctype_digit($key) ? $q->where('id', (int) $key) : $q->whereLike('name', "%{$key}%", caseSensitive: false))
             ->get();
         if ($matches->count() !== 1) {
             $this->error($matches->isEmpty() ? 'Nenhum restaurante encontrado.' : 'Vários restaurantes encontrados — usa o id:');

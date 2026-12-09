@@ -87,21 +87,27 @@ class CustomerLoyaltyService
     {
         $statuses = "'".implode("','", self::HONORED_ORDER_STATUSES)."'";
 
-        return "COALESCE(SUM(total) FILTER (WHERE status IN ({$statuses})), 0)";
+        return "COALESCE(SUM(CASE WHEN status IN ({$statuses}) THEN total ELSE 0 END), 0)";
     }
 
     private function reservationSpend(): string
     {
-        return "COALESCE(SUM(caution_amount) FILTER (WHERE caution_status = 'paid'), 0)";
+        return "COALESCE(SUM(CASE WHEN caution_status = 'paid' THEN caution_amount ELSE 0 END), 0)";
     }
 
     private function aggregates(string $table, int $restaurantId, string $spendSql): Collection
     {
-        $key = "COALESCE('user:' || {$table}.user_id::text, 'email:' || LOWER(NULLIF({$table}.customer_email, '')), 'phone:' || NULLIF({$table}.customer_phone, ''))";
+        // `||` concatena em Postgres mas é OR em MariaDB/MySQL; lá o CONCAT
+        // devolve NULL se um argumento for NULL — mesma semântica do `||`.
+        $key = DB::getDriverName() === 'pgsql'
+            ? "COALESCE('user:' || {$table}.user_id::text, 'email:' || LOWER(NULLIF({$table}.customer_email, '')), 'phone:' || NULLIF({$table}.customer_phone, ''))"
+            : "COALESCE(CONCAT('user:', {$table}.user_id), CONCAT('email:', LOWER(NULLIF({$table}.customer_email, ''))), CONCAT('phone:', NULLIF({$table}.customer_phone, '')))";
 
         return DB::table($table)
             ->where('restaurant_id', $restaurantId)
-            ->groupByRaw($key)
+            // Pelo alias: com ONLY_FULL_GROUP_BY a MariaDB não reconhece a
+            // expressão repetida no SELECT como a mesma do GROUP BY.
+            ->groupBy('ckey')
             ->selectRaw("{$key} AS ckey, MAX(customer_email) AS email, MAX(customer_phone) AS phone, MAX(customer_name) AS name, {$spendSql} AS spend")
             ->get();
     }
