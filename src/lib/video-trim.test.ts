@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { isVideoSrc, parseTimeFragment } from "./video-trim";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { isVideoSrc, parseTimeFragment, pickMimeType } from "./video-trim";
 
 describe("isVideoSrc", () => {
   it("deteta data URLs de vídeo", () => {
@@ -30,5 +30,22 @@ describe("parseTimeFragment", () => {
     expect(parseTimeFragment("data:video/webm;base64,AAAA")).toBeNull();
     expect(parseTimeFragment("x#t=5,5")).toBeNull();
     expect(parseTimeFragment("x#t=9,2")).toBeNull();
+  });
+});
+
+describe("pickMimeType", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const recorderSupporting = (prefix: string) => ({
+    isTypeSupported: (type: string) => type.startsWith(prefix),
+  });
+
+  it("prefere MP4 quando o browser o grava (o servidor sem ffmpeg só aceita MP4)", () => {
+    vi.stubGlobal("MediaRecorder", recorderSupporting("video/"));
+    expect(pickMimeType()).toBe("video/mp4;codecs=avc1.42E01E,mp4a.40.2");
+  });
+  it("cai para WebM quando o browser só grava WebM", () => {
+    vi.stubGlobal("MediaRecorder", recorderSupporting("video/webm"));
+    expect(pickMimeType()).toBe("video/webm;codecs=vp9,opus");
   });
 });

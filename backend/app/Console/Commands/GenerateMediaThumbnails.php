@@ -22,7 +22,7 @@ class GenerateMediaThumbnails extends Command
 
     public function handle(MediaUploadService $uploads): int
     {
-        $disk = Storage::disk('r2');
+        $disk = Storage::disk(config('filesystems.media_disk'));
         $dryRun = (bool) $this->option('dry-run');
         // A maior é a última a ser gravada — se existe, as outras também.
         $marker = max(MediaUploadService::THUMBNAIL_WIDTHS);

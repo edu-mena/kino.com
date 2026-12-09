@@ -27,3 +27,8 @@
 6. Corre os testes afetados e a suite completa em MariaDB. Se mexeste no frontend, corre também `npm run typecheck` na raiz.
 
 ## Registo
+- 2026-12-09: `media_disk` em todo o lado, e `MediaUploadService::publicBaseUrl()` no `deleteByUrl` e no `documents:privatize`. O disco `local` já tinha `serve`, mas passou a ser servido em `/private` (URL assinado, `no-store`), para os documentos nunca apanharem a cache de `/storage`. Teste em `LocalDocumentsDiskTest`.
+- `.htaccess`: `SetEnvIf Request_URI ^/storage/` + `Header set ... env=`, para não tocar no que cai no `index.php`. A Hostinger usa LiteSpeed: no passo 7, confirmar com `curl -I` que uma imagem traz a cache de um ano e um documento em `/private` traz `no-store`.
+- Vídeo: regras em `App\Support\VideoUploads`. MOV e WEBM passam o `mimes` de propósito, para a mensagem ser a do MP4. O `storeRawVideo` também recusa, e o job publica o bruto em `publishRaw`. Os dois modos estão testados em `VideoUploadModesTest`.
+- Frontend: a miniatura a null já era tratada. O `<input>` ficou com `video/*`, porque o corte (`video-trim.ts`) recodifica tudo no browser, agora com MP4 primeiro (Chrome 126+ e Safari). Só o Firefox ainda gera WebM, que o servidor recusa. O `image-cdn.ts` passou a reconhecer `/storage/`; sem isso, as miniaturas não eram usadas.
+- Suite MariaDB 559/559; os testes novos também passam em Postgres (23/23); typecheck, Pint e Prettier OK.

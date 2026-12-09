@@ -69,6 +69,16 @@ describe("miniaturas dos uploads da app", () => {
     expect(thumbnailUrl(upload, 1200)).toBe(`${base}.w960.webp`);
   });
 
+  it("reconhece os uploads no disco da Hostinger (/storage)", async () => {
+    const { thumbnailUrl } = await load();
+    const hostinger =
+      "https://api.luku.ao/storage/dish/user-63/5f077fc0-6867-4479-a221-cae192ad73c1";
+    expect(thumbnailUrl(`${hostinger}.jpg`, 320)).toBe(`${hostinger}.w480.webp`);
+    expect(
+      thumbnailUrl("https://x.com/outra/dish/u/5f077fc0-6867-4479-a221-cae192ad73c1.jpg", 320),
+    ).toBe(undefined);
+  });
+
   it("links externos e assets locais não têm miniaturas", async () => {
     const { thumbnailUrl } = await load();
     expect(thumbnailUrl("https://images.unsplash.com/photo-1517248135467?w=1200", 400)).toBe(

@@ -160,8 +160,8 @@ Artisan::command('push:check {email? : Conta a quem enviar um push de teste}', f
  * comprovativo" a clientes/restaurantes.
  */
 Artisan::command('documents:privatize {--dry-run : Só lista o que seria movido}', function () {
-    $publicBase = rtrim((string) config('filesystems.disks.r2.url'), '/').'/';
-    $public = Storage::disk('r2');
+    $publicBase = MediaUploadService::publicBaseUrl().'/';
+    $public = Storage::disk(config('filesystems.media_disk'));
     $private = app(MediaUploadService::class)->documentsDisk();
     $dryRun = (bool) $this->option('dry-run');
     $moved = $missing = 0;

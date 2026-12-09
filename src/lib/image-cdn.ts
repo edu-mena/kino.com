@@ -2,7 +2,7 @@
  * Imagens no tamanho em que são mostradas, em vez da foto inteira em cada
  * cartão de lista.
  *
- * - Uploads da própria app (`<host>/<pasta>/<dono>/<uuid>.<ext>`): o backend
+ * - Uploads da própria app (`<host>[/storage]/<pasta>/<dono>/<uuid>.<ext>`): o backend
  *   grava ao lado miniaturas WebP de 160/480/960px
  *   (`MediaUploadService::storeThumbnails`) — aqui só se monta o nome delas.
  *   Sempre ativo; se uma faltar (ex.: falha a gerá-la), `LazyImage` volta ao
@@ -19,9 +19,11 @@
 const THUMBNAIL_WIDTHS = [160, 480, 960] as const;
 
 /** Upload nosso — o mesmo formato de caminho de `storeImage` e das capas de
- * vídeo. Um link externo colado nunca tem este formato. */
+ * vídeo. Um link externo colado nunca tem este formato. O `/storage` é o
+ * disco da Hostinger (`https://api.luku.ao/storage/dish/...`); na CDN do R2
+ * as pastas vêm logo a seguir ao domínio. */
 const OWN_UPLOAD =
-  /^(https?:\/\/[^/?#]+\/(?:dish|cover|wallpaper|gallery|promo|story|partner|site)\/[^/?#]+\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(?:jpe?g|png|webp|gif)$/i;
+  /^(https?:\/\/[^/?#]+(?:\/storage)?\/(?:dish|cover|wallpaper|gallery|promo|story|partner|site)\/[^/?#]+\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(?:jpe?g|png|webp|gif)$/i;
 
 /** Miniatura gravada pelo backend mais pequena que ainda cobre `width`
  * (a maior, se nenhuma cobrir). `undefined` se não for um upload nosso. */

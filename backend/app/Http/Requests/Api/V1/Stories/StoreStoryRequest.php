@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1\Stories;
 
+use App\Support\VideoUploads;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -20,7 +21,7 @@ class StoreStoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'media' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,mp4,mov,webm', 'max:102400'],
+            'media' => ['required', 'file', ...VideoUploads::imageOrVideoRules()],
             'duration_sec' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:120'],
             'text' => ['sometimes', 'nullable', 'string', 'max:140'],
             'link' => ['sometimes', 'nullable', 'url', 'max:2048'],

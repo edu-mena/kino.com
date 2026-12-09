@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Services\MediaUploadService;
 use App\Services\VideoTranscoder;
+use App\Support\VideoUploads;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Model;
@@ -17,9 +18,10 @@ use Throwable;
 
 /**
  * Recomprime um vídeo bruto (RestaurantStory ou Offer) via ffmpeg e publica
- * o resultado no disco público (R2) — nunca corre síncrono no request (ver
- * MediaUploadService::storeRawVideo). Genérico entre os dois models porque
- * os nomes de campo diferem (Offer usa `image_url`/`thumbnail_url`,
+ * o resultado no disco de media (`filesystems.media_disk`); sem ffmpeg
+ * (`media.video_transcode` = false) publica o bruto tal como está. Nunca
+ * corre síncrono no request (ver MediaUploadService::storeRawVideo).
+ * Genérico entre os dois models porque os nomes de campo diferem (Offer usa `image_url`/`thumbnail_url`,
  * RestaurantStory só tem `media_url`, sem thumbnail) — passados
  * explicitamente em vez de assumir um shape comum.
  */
@@ -72,6 +74,12 @@ class ProcessUploadedVideoJob implements ShouldQueue
             return;
         }
 
+        if (! VideoUploads::transcodes()) {
+            $this->publishRaw($model);
+
+            return;
+        }
+
         $rawLocalPath = Storage::disk('local')->path($this->rawStoragePath);
         $outputLocalPath = tempnam(sys_get_temp_dir(), 'luku_video_').'.mp4';
         $thumbLocalPath = $this->thumbnailField ? tempnam(sys_get_temp_dir(), 'luku_thumb_').'.jpg' : null;
@@ -86,7 +94,7 @@ class ProcessUploadedVideoJob implements ShouldQueue
             $uploads->putPublic($videoPath, (string) file_get_contents($outputLocalPath));
 
             $updates = [
-                $this->mediaUrlField => Storage::disk('r2')->url($videoPath),
+                $this->mediaUrlField => Storage::disk(config('filesystems.media_disk'))->url($videoPath),
                 $this->statusField => 'ready',
             ];
 
@@ -123,6 +131,33 @@ class ProcessUploadedVideoJob implements ShouldQueue
                 @unlink($thumbLocalPath);
             }
         }
+    }
+
+    /**
+     * Sem ffmpeg (`media.video_transcode` = false, Hostinger): a validação já
+     * garantiu MP4 até 20 MB, por isso o bruto é publicado tal como está,
+     * sem capa (o campo da miniatura fica a null e o frontend mostra o
+     * próprio vídeo). Uma falha a gravar sobe para a fila voltar a tentar,
+     * como no caminho com ffmpeg.
+     */
+    private function publishRaw(Model $model): void
+    {
+        $videoPath = "{$this->publicPathPrefix}/{$model->id}/".Str::uuid().'.mp4';
+        app(MediaUploadService::class)->putPublic(
+            $videoPath,
+            (string) Storage::disk('local')->get($this->rawStoragePath),
+        );
+
+        $updates = [
+            $this->mediaUrlField => Storage::disk(config('filesystems.media_disk'))->url($videoPath),
+            $this->statusField => 'ready',
+        ];
+        if ($this->thumbnailField) {
+            $updates[$this->thumbnailField] = null;
+        }
+
+        $model->update($updates);
+        $this->cleanupRaw();
     }
 
     /** Só corre depois de esgotadas todas as $tries — aqui sim é terminal:

@@ -170,7 +170,7 @@ class MenusAoImporter
         $path = "{$purpose}/menus-ao/{$slug}/".sha1($url).".{$ext}";
 
         try {
-            $disk = Storage::disk('r2');
+            $disk = Storage::disk(config('filesystems.media_disk'));
             if ($disk->exists($path)) {
                 return $disk->url($path);
             }

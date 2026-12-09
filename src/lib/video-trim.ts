@@ -88,9 +88,18 @@ class TrimError extends Error {
 }
 export { TrimError };
 
-function pickMimeType(): string | undefined {
+/**
+ * MP4 primeiro: sem ffmpeg no servidor (Hostinger, `VIDEO_TRANSCODE=false`)
+ * o vídeo é publicado tal como chega e só se aceita MP4, que toca em todo o
+ * lado (o WebM falha em iPhones). O Chrome (126+) e o Safari gravam MP4; o
+ * WebM fica para os browsers que só gravam isso (o Firefox).
+ */
+export function pickMimeType(): string | undefined {
   if (typeof MediaRecorder === "undefined") return undefined;
   const candidates = [
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4;codecs=avc1,mp4a.40.2",
+    "video/mp4",
     "video/webm;codecs=vp9,opus",
     "video/webm;codecs=vp8,opus",
     "video/webm;codecs=vp8",
@@ -164,7 +173,8 @@ function reencode(file: File, startSec: number, endSec: number): Promise<string>
       recorder.onerror = () => fail(new Error("recorder"));
       recorder.onstop = () => {
         window.clearTimeout(timeout);
-        const blob = new Blob(chunks, { type: mimeType ?? "video/webm" });
+        // Sem `mimeType` pedido, o browser escolhe (o Safari grava MP4).
+        const blob = new Blob(chunks, { type: recorder.mimeType || mimeType || "video/webm" });
         const reader = new FileReader();
         reader.onerror = () => fail(new Error("read blob"));
         reader.onload = () => {

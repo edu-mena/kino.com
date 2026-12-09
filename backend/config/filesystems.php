@@ -23,6 +23,13 @@ return [
     'documents_disk' => env('DOCUMENTS_DISK', 'r2-private'),
 
     /*
+    | Disco dos ficheiros públicos (fotos, vídeos, miniaturas) — `r2` no Fly
+    | (CDN à frente do bucket); `public` na Hostinger (storage/app/public,
+    | servido pelo Apache em /storage através do `storage:link`).
+    */
+    'media_disk' => env('MEDIA_DISK', 'r2'),
+
+    /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
@@ -37,9 +44,13 @@ return [
 
     'disks' => [
 
+        // Privado: só por URL assinado (documentos com DOCUMENTS_DISK=local).
+        // Servido em /private e não no /storage de omissão do Laravel, para
+        // nunca apanhar a cache de um ano que o .htaccess põe em /storage.
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/private',
             'serve' => true,
             'throw' => false,
             'report' => false,

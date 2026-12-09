@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1\Offers;
 
+use App\Support\VideoUploads;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -46,7 +47,7 @@ class StoreOfferRequest extends FormRequest
             'layout' => ['sometimes', 'nullable', Rule::in(['split', 'cover'])],
             'starts_at' => ['sometimes', 'nullable', 'date'],
             'ends_at' => ['sometimes', 'nullable', 'date', 'after:starts_at'],
-            'media' => ['sometimes', 'nullable', 'file', 'mimes:jpg,jpeg,png,webp,mp4,mov,webm', 'max:102400'],
+            'media' => ['sometimes', 'nullable', 'file', ...VideoUploads::imageOrVideoRules()],
         ];
 
         // Visar pratos/categorias só faz sentido numa promoção do

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\VideoUploads;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -17,8 +18,8 @@ use Throwable;
  * WebP (ver `storeThumbnails`) para as listas não descarregarem a foto
  * inteira por cada cartão.
  *
- * Vídeo (stories + ofertas, Fase 4) vai por fila Redis
- * (ProcessUploadedVideoJob, ffmpeg) — `storeRawVideo()` abaixo só guarda o
+ * Vídeo (stories + ofertas, Fase 4) vai pela fila (ProcessUploadedVideoJob;
+ * ffmpeg só com `media.video_transcode`) — `storeRawVideo()` abaixo só guarda o
  * ficheiro bruto num disco privado para o job apanhar; nunca fica público
  * nesse estado. Imagem continua sempre síncrona por ser rápido.
  */
@@ -102,14 +103,14 @@ class MediaUploadService
         $this->putPublic($path, $contents);
         $this->storeThumbnails($path, $contents);
 
-        return Storage::disk('r2')->url($path);
+        return Storage::disk(config('filesystems.media_disk'))->url($path);
     }
 
     /** Qualquer ficheiro do bucket público (imagem, vídeo, capa de vídeo) —
      * sempre com cache de um ano, ver PUBLIC_CACHE_CONTROL. */
     public function putPublic(string $path, string $contents): void
     {
-        Storage::disk('r2')->put($path, $contents, [
+        Storage::disk(config('filesystems.media_disk'))->put($path, $contents, [
             'visibility' => 'public',
             'CacheControl' => self::PUBLIC_CACHE_CONTROL,
         ]);
@@ -276,12 +277,16 @@ class MediaUploadService
             throw new RuntimeException('invalid_upload_purpose');
         }
 
-        if ($file->getSize() > self::MAX_VIDEO_BYTES) {
+        $transcodes = VideoUploads::transcodes();
+        $maxBytes = $transcodes ? self::MAX_VIDEO_BYTES : VideoUploads::MAX_KB * 1024;
+        if ($file->getSize() > $maxBytes) {
             throw new RuntimeException('file_too_large');
         }
 
-        $mime = $file->getMimeType();
-        if (! str_starts_with((string) $mime, 'video/')) {
+        // Sem ffmpeg o ficheiro é publicado tal como vem: só MP4 toca em
+        // todo o lado (WebM/MOV falham em iPhones ou em Androids).
+        $mime = (string) $file->getMimeType();
+        if (! str_starts_with($mime, 'video/') || (! $transcodes && $mime !== 'video/mp4')) {
             throw new RuntimeException('invalid_mime_type');
         }
 
@@ -299,7 +304,7 @@ class MediaUploadService
             return;
         }
 
-        $publicBase = rtrim((string) config('filesystems.disks.r2.url'), '/');
+        $publicBase = self::publicBaseUrl();
         if (! str_starts_with($url, $publicBase)) {
             return; // não é um URL nosso (ex: link colado externo) — nada a apagar
         }
@@ -308,6 +313,15 @@ class MediaUploadService
         $thumbnails = self::isImagePath($path) && ! self::isThumbnailPath($path)
             ? array_map(fn (int $w) => self::thumbnailPath($path, $w), self::THUMBNAIL_WIDTHS)
             : [];
-        Storage::disk('r2')->delete([$path, ...$thumbnails]);
+        Storage::disk(config('filesystems.media_disk'))->delete([$path, ...$thumbnails]);
+    }
+
+    /** Início dos URLs públicos do disco de media, sem `/` no fim (a CDN do
+     * R2 no Fly, `https://api.luku.ao/storage` na Hostinger). */
+    public static function publicBaseUrl(): string
+    {
+        $disk = config('filesystems.media_disk');
+
+        return rtrim((string) config("filesystems.disks.{$disk}.url"), '/');
     }
 }

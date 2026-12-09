@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1\SiteContent;
 
+use App\Support\VideoUploads;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -40,7 +41,7 @@ class UpdateSiteSettingsRequest extends FormRequest
             'about_eyebrow' => ['sometimes', 'nullable', 'string', 'max:80'],
             'about_title' => ['sometimes', 'nullable', 'string', 'max:150'],
             'about_description' => ['sometimes', 'nullable', 'string', 'max:600'],
-            'hero_media' => ['sometimes', 'nullable', 'file', 'mimes:jpg,jpeg,png,webp,mp4,mov,webm', 'max:102400'],
+            'hero_media' => ['sometimes', 'nullable', 'file', ...VideoUploads::imageOrVideoRules()],
             // Textos/imagens das páginas para visitantes — parcial: só as
             // chaves enviadas mudam; texto vazio volta ao original.
             'guest_content' => ['sometimes', 'array'],
@@ -52,9 +53,14 @@ class UpdateSiteSettingsRequest extends FormRequest
             // ação" da home); null = volta ao comportamento por omissão.
             'guest_content.flags' => ['sometimes', 'array', 'max:20'],
             'guest_content.flags.*' => ['nullable', 'boolean'],
-            'luku_video' => ['sometimes', 'nullable', 'file', 'mimes:mp4,mov,webm', 'max:102400'],
+            'luku_video' => ['sometimes', 'nullable', 'file', ...VideoUploads::videoRules()],
             'luku_video_reset' => ['sometimes', 'boolean'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return VideoUploads::messages('luku_video');
     }
 
     public function after(): array
