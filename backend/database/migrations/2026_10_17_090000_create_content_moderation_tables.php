@@ -35,7 +35,7 @@ return new class extends Migration
             $table->timestamp('resolved_at')->nullable();
             $table->timestamps();
 
-            $table->unique(['reportable_type', 'reportable_id', 'reporter_key']);
+            $table->unique(['reportable_type', 'reportable_id', 'reporter_key'], 'content_reports_reportable_reporter_unique'); // nome explícito: o automático passa dos 64 caracteres do MariaDB
             $table->index(['status', 'created_at']);
         });
 

@@ -19,7 +19,7 @@ return new class extends Migration
             $table->text('details');
             $table->timestamps();
 
-            $table->unique(['restaurant_id', 'payment_method_code']);
+            $table->unique(['restaurant_id', 'payment_method_code'], 'restaurant_payment_details_restaurant_method_unique'); // nome explícito: o automático passa dos 64 caracteres do MariaDB
         });
     }
 

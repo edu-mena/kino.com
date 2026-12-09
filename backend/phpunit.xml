@@ -23,13 +23,14 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <!-- Migrations usam features Postgres-específicas (jsonb, enum,
-             CHECK constraint) — sqlite não serve para os testes desta API,
-             ao contrário do default do skeleton Laravel. Aponta para uma BD
-             de teste dedicada (luku_test), nunca a de dev. -->
-        <env name="DB_CONNECTION" value="pgsql"/>
+        <!-- Testes em MariaDB (o motor da produção na Hostinger), no serviço
+             `mariadb` do docker-compose (porta 3307). Sqlite não serve: as
+             migrations usam enum e CHECK constraints. Para correr em Postgres:
+             DB_CONNECTION=pgsql DB_PORT=5433 php vendor/bin/pest ...
+             Aponta sempre para uma BD de teste dedicada (luku_test). -->
+        <env name="DB_CONNECTION" value="mariadb"/>
         <env name="DB_HOST" value="127.0.0.1"/>
-        <env name="DB_PORT" value="5433"/>
+        <env name="DB_PORT" value="3307"/>
         <env name="DB_DATABASE" value="luku_test"/>
         <env name="DB_USERNAME" value="luku"/>
         <env name="DB_PASSWORD" value="luku"/>

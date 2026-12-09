@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\Schema;
  *   o mesmo código dentro da sua janela de validade (replay).
  *
  * Também alarga os `event` aceites em `system_security_events` (a coluna é
- * varchar + CHECK no Postgres, não um tipo enum nativo).
+ * varchar + CHECK no Postgres, não um tipo enum nativo; em MariaDB/MySQL é
+ * um ENUM nativo, alterado com `->change()`).
  */
 return new class extends Migration
 {
@@ -57,6 +58,14 @@ return new class extends Migration
     /** @param  list<string>  $events */
     private function replaceEventCheck(array $events): void
     {
+        if (DB::getDriverName() !== 'pgsql') {
+            Schema::table('system_security_events', function (Blueprint $table) use ($events) {
+                $table->enum('event', $events)->change();
+            });
+
+            return;
+        }
+
         $list = implode(', ', array_map(fn ($e) => "'{$e}'", $events));
 
         DB::statement('ALTER TABLE system_security_events DROP CONSTRAINT IF EXISTS system_security_events_event_check');

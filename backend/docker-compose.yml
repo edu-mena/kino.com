@@ -40,6 +40,27 @@ services:
             retries: 10
         networks: [luku]
 
+    # Mesmo motor da produção na Hostinger (MariaDB). Porta 3307 no host
+    # para não colidir com um MySQL local; os testes (phpunit.xml) usam
+    # a base luku_test daqui.
+    mariadb:
+        image: mariadb:12.3
+        environment:
+            MARIADB_DATABASE: luku_test
+            MARIADB_USER: ${DB_USERNAME:-luku}
+            MARIADB_PASSWORD: ${DB_PASSWORD:-luku}
+            MARIADB_ROOT_PASSWORD: root
+        volumes:
+            - mariadb_data:/var/lib/mysql
+        ports:
+            - "3307:3306"
+        healthcheck:
+            test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+        networks: [luku]
+
     redis:
         image: redis:7-alpine
         volumes:
@@ -111,5 +132,6 @@ networks:
     luku:
 
 volumes:
+    mariadb_data:
     postgres_data:
     redis_data:

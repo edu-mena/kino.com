@@ -1,0 +1,111 @@
+# Testes que falham em MariaDB 12.3 (passo 1, 2026-12-09)
+# Suite: 536 testes, 485 passam, 51 falham (46 failures + 5 errors).
+# Formato: Classe › teste, e na linha seguinte a primeira linha do erro.
+# Resumo: 39 = pg_advisory_xact_lock; 8 = SQL Postgres (::text, FILTER, ilike); 4 = asserções (ver erro).
+
+CustomerLoyaltyTest › staff vê o estatuto dos clientes; outro restaurante não
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 near '::text, 'email:' || LOWER(NULLIF(orders.customer_email, '')), 'phone:' || NUL...' at line 1
+CustomerLoyaltyTest › cliente vê o próprio estatuto em cada restaurante
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 near '(WHERE status IN ('delivered','completed')), 0) AS spend from `orders` where ...' at line 1
+OrderTest › convidado cria um pedido takeaway sem autenticação e recebe guest_token uma única vez
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › prato de buffet nunca pode virar linha de pedido avulsa
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › pedido não escolhe payment_method_code/caution no checkout — só o restaurante define ao aceitar
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › preço de linha soma extras de ingredientes, subtotal/total corretos
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › taxa de entrega usa Haversine real quando restaurante e morada têm lat/lng
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › código promocional de 20% aplica desconto sobre o subtotal
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › promoção visando um prato específico só desconta esse prato, não o resto do pedido
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › promoção visando uma categoria só desconta os pratos dessa categoria
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › promoção sem alvo nenhum continua a descontar o pedido inteiro (regressão)
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › Idempotency-Key repetido devolve a MESMA resposta sem criar 2 pedidos
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › cliente autenticado pede fatura com NIF, o pedido grava o snapshot da empresa
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › convidado não consegue pedir fatura com NIF (exige conta)
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › cliente não consegue usar empresa de outra conta no pedido
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › pedido dine-in com reserva confirmada e caução paga desconta a caução do total
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › caução da reserva nunca deixa o total do pedido negativo
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › a mesma reserva não pode ser usada em dois pedidos
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › reservation_id só é aceite em pedidos dine-in
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › reserva não confirmada ou sem caução paga é rejeitada no pedido
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+OrderTest › cliente não consegue usar reserva de outra conta no pedido
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+QrCodeTest › pedido no local feito pelo QR leva a mesa (e a junção do dia) até ao painel
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+QrCodeTest › mesa só vale no local e só deste restaurante
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › convidado cria reserva sem autenticação e recebe guest_token uma única vez
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › reserva nunca chega com table_id — atribuição é sempre ação separada do staff
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › caução da reserva é sempre o valor configurado do restaurante, sem "modo" (só presencial existe)
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › reserva NÃO é bloqueada por sobreposição — decisão de produto deliberada (ver ReservationOccupancyService)
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › código promocional sem alvo desconta a caução da reserva
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › código promocional com prato/categoria alvo não se aplica à caução da reserva
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › código promocional de entrega grátis não se aplica à caução da reserva
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › código promocional inexistente não rejeita a reserva, só não desconta nada
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › caução descontada até zero fica "não exige caução"
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › reserva de pacote usa o preço do pacote como caução, não a caução genérica do restaurante
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › reserva normal (sem package_id) continua "table", sem package no resource
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › pacote de outro restaurante é rejeitado
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › pacote inativo é rejeitado
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › código promocional aplicável desconta também a caução de uma reserva de pacote
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › restaurante Pro só aceita 20 reservas por mês, a 21ª é bloqueada
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+ReservationTest › restaurante Plus não tem tecto de reservas por mês
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+SelfActionNotificationTest › cliente que cria o pedido não é avisado do próprio pedido; o restaurante é
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+EngagementNotifierTest › reconquista por escalões: 7 dias, depois 14, sem repetir o mesmo escalão
+    Failed asserting that two arrays are identical.
+MenusAoImportTest › o público nunca vê um pré-cadastro; o operador vê e pré-visualiza
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 near 'ilike ? and `restaurants`.`deleted_at` is null' at line 1
+StatusMonitorTest › tudo OK: só regista o minuto no histórico, sem incidente nem emails
+    Failed asserting that a row in the table [status_daily] matches the attributes {
+StoreDemoRestaurantTest › o comando cria o restaurante escondido, aberto, com plano completo e a conta do revisor
+    Failed asserting that 1 is true.
+StoreDemoRestaurantTest › pesquisar o nome exato encontra-o; pesquisa parcial não
+    Failed asserting that null is identical to 'ba766257-a6b1-43b4-bb44-3a73ae339b57'.
+WritesRateLimitTest › convidado (sem conta) continua limitado a 20/min no checkout — anti-spam intacto
+    PDOException: SQLSTATE[42000]: Syntax error or access violation: 1305 FUNCTION luku_test.pg_advisory_xact_lock does not exist
+CustomerLoyaltyTest › só o gasto conta: muitas visitas sem gasto continuam regular
+    SQLSTATE[42000]: Syntax error or access violation: 1064 near '::text, 'email:' || LOWER(NULLIF(orders.customer_email, '')), 'phone:' || NUL...' at line 1
+CustomerLoyaltyTest › Gold a partir de 500.000 Kz: pedidos com taxas mais cauções pagas
+    SQLSTATE[42000]: Syntax error or access violation: 1064 near '::text, 'email:' || LOWER(NULLIF(orders.customer_email, '')), 'phone:' || NUL...' at line 1
+CustomerLoyaltyTest › Platina só acima de 1.000.000 Kz
+    SQLSTATE[42000]: Syntax error or access violation: 1064 near '::text, 'email:' || LOWER(NULLIF(orders.customer_email, '')), 'phone:' || NUL...' at line 1
+CustomerLoyaltyTest › não conta pedidos não cumpridos nem cauções reembolsadas
+    SQLSTATE[42000]: Syntax error or access violation: 1064 near '::text, 'email:' || LOWER(NULLIF(orders.customer_email, '')), 'phone:' || NUL...' at line 1
+CustomerLoyaltyTest › é por restaurante: Gold num não é Gold noutro
+    SQLSTATE[42000]: Syntax error or access violation: 1064 near '::text, 'email:' || LOWER(NULLIF(orders.customer_email, '')), 'phone:' || NUL...' at line 1
+
+# Datas depois de 2038 (TIMESTAMP em MariaDB acaba em 2038-01-19)
+# grep por addYears(, addYear(, 2099, 9999-, 2038, '20[4-9]x-' em app, config, database, routes, tests:
+# nada encontrado. Só tests/Feature/Api/V1/AccountTest.php:169 usa subYear() (passado, sem risco).

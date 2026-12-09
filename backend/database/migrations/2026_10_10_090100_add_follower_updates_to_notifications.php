@@ -20,11 +20,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        DB::statement('ALTER TABLE notifications DROP CONSTRAINT IF EXISTS notifications_kind_check');
-        DB::statement(
-            'ALTER TABLE notifications ADD CONSTRAINT notifications_kind_check '
-            ."CHECK (kind::text IN ('order', 'reservation', 'restaurant'))"
-        );
+        $this->setKinds(['order', 'reservation', 'restaurant']);
 
         Schema::table('restaurant_stories', function (Blueprint $table) {
             $table->timestamp('followers_notified_at')->nullable();
@@ -37,11 +33,7 @@ return new class extends Migration
     public function down(): void
     {
         DB::table('notifications')->where('kind', 'restaurant')->delete();
-        DB::statement('ALTER TABLE notifications DROP CONSTRAINT IF EXISTS notifications_kind_check');
-        DB::statement(
-            'ALTER TABLE notifications ADD CONSTRAINT notifications_kind_check '
-            ."CHECK (kind::text IN ('order', 'reservation'))"
-        );
+        $this->setKinds(['order', 'reservation']);
 
         Schema::table('restaurant_stories', function (Blueprint $table) {
             $table->dropColumn('followers_notified_at');
@@ -49,5 +41,27 @@ return new class extends Migration
         Schema::table('offers', function (Blueprint $table) {
             $table->dropColumn('followers_notified_at');
         });
+    }
+
+    /**
+     * Postgres: o `enum()` é varchar + CHECK, recriado à mão. MariaDB/MySQL:
+     * ENUM nativo, alterado com `->change()`.
+     *
+     * @param  list<string>  $kinds
+     */
+    private function setKinds(array $kinds): void
+    {
+        if (DB::getDriverName() !== 'pgsql') {
+            Schema::table('notifications', function (Blueprint $table) use ($kinds) {
+                $table->enum('kind', $kinds)->change();
+            });
+
+            return;
+        }
+
+        $list = implode(', ', array_map(fn ($k) => "'{$k}'", $kinds));
+
+        DB::statement('ALTER TABLE notifications DROP CONSTRAINT IF EXISTS notifications_kind_check');
+        DB::statement("ALTER TABLE notifications ADD CONSTRAINT notifications_kind_check CHECK (kind::text IN ({$list}))");
     }
 };
