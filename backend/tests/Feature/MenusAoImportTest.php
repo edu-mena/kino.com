@@ -301,3 +301,52 @@ test('menus-ao:ingredients preenche os já importados sem ingredientes e nunca m
     $this->artisan('menus-ao:ingredients')->assertSuccessful();
     expect(MenuItemIngredient::query()->whereIn('menu_item_id', $itemIds)->count())->toBe(0);
 });
+
+test('menus-ao:geo repõe as coordenadas revistas, guarda a confiança e nunca mexe nos ativados', function () {
+    fakeMenusAo();
+    $this->artisan('menus-ao:import', ['slugs' => ['casa-exemplo'], '--delay' => 0])->assertSuccessful();
+    $restaurant = importedRestaurant();
+    $before = [$restaurant->lat, $restaurant->lng];
+
+    $file = 'storage/framework/testing/menus-ao-geo.json';
+    $write = function (float $lat) use ($file) {
+        @mkdir(dirname(base_path($file)), 0777, true);
+        file_put_contents(base_path($file), json_encode([
+            ['slug' => 'casa-exemplo', 'lat' => $lat, 'lng' => 13.2345678, 'precision' => 'zona', 'source' => 'Ilha de Luanda'],
+            ['slug' => 'nao-existe', 'lat' => -8.9, 'lng' => 13.1, 'precision' => 'exato', 'source' => 'OSM'],
+        ]));
+    };
+    $write(-8.8123456);
+
+    $this->artisan('menus-ao:geo', ['file' => $file, '--dry-run' => true])->assertSuccessful();
+    expect([$restaurant->fresh()->lat, $restaurant->fresh()->lng])->toBe($before);
+
+    $this->artisan('menus-ao:geo', ['file' => $file])
+        ->expectsOutputToContain('Não importado: nao-existe')
+        ->assertSuccessful();
+    $restaurant->refresh();
+    $stats = $restaurant->import->fresh()->stats;
+    expect((float) $restaurant->lat)->toBe(-8.8123456)
+        ->and((float) $restaurant->lng)->toBe(13.2345678)
+        ->and($stats['geo'])->toBe(['precision' => 'zona', 'source' => 'Ilha de Luanda'])
+        ->and($stats)->toHaveKey('items');
+
+    // Ativado é do dono.
+    $restaurant->import->update(['activated_at' => now()]);
+    $write(-9.0);
+    $this->artisan('menus-ao:geo', ['file' => $file])->assertSuccessful();
+    expect((float) $restaurant->fresh()->lat)->toBe(-8.8123456);
+
+    @unlink(base_path($file));
+});
+
+test('o ficheiro de coordenadas do menus.ao tem os 39 restaurantes', function () {
+    $rows = json_decode((string) file_get_contents(base_path('database/data/menus-ao-geo.json')), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($rows)->toHaveCount(39)
+        ->and(collect($rows)->pluck('slug')->unique())->toHaveCount(39)
+        ->and(collect($rows)->countBy('precision')->all())->toBe(['exato' => 17, 'proximo' => 9, 'zona' => 12, 'nenhuma' => 1]);
+    foreach ($rows as $row) {
+        expect($row['lat'] === null)->toBe($row['precision'] === 'nenhuma');
+    }
+});
