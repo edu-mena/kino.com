@@ -41,3 +41,8 @@
 Anota no Registo os caminhos reais (pasta pública, IP e porta de SSH), sem segredos.
 
 ## Registo
+- 2026-12-09: MariaDB 12.3.4 (igual ao passo 1), base e utilizador `u727672645_luku`. SSH `93.127.189.106`, porta `65002`. Pasta pública `~/domains/luku.ao/public_html/api` → link para `~/luku/backend/public` (original em `~/backup-api-public_html-20261209`). O luku.ao é uma app Node (Passenger, em `hbuilds/`) e não toca no `api`.
+- PHP 8.3.37 na web e na CLI com as 9 extensões; o `sodium` é obrigatório (`lcobucci/jwt`, do Firebase). Mínimos do hPanel: upload/post 256M, memory 512M. Clone por deploy key só de leitura, com o alias SSH `github-luku` (`git@github-luku:edu-mena/kino.com.git`). Segredo de bypass em `~/.luku-bypass` (600).
+- No `.env` faltam `PUSHER_*`, `MAIL_*` (`smtp.hostinger.com:465`, caixa `nao-responder@luku.ao`), `SECURITY_ALERT_EMAIL` e `PARTNERS_NOTIFICATION_EMAIL`. Preencher antes do 8B (o seeder envia emails) ou do 9, e voltar a correr o `deploy.sh`.
+- O `/up` fica fora da manutenção no Laravel 13 (dá 200 mesmo em `down`, e não testa a base). Manutenção verifica-se com uma rota inexistente (503); o bypass com `/api/v1/restaurants` (200).
+- Cron sem redirecionamento: o hPanel embrulha o comando (flock/timeout) e manda a saída para `~/.logs/cronjob_vOv5xtOb7z`, ignorando o nosso `>`. Confirmado: `No scheduled commands are ready to run.` a cada minuto.
