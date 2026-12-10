@@ -84,10 +84,12 @@ export function RestaurantRecommendationsDialog({
                       {r.cuisine}
                     </span>
                   </span>
-                  <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-foreground">
-                    <Star className="h-3.5 w-3.5 fill-star text-star" />
-                    {r.rating}
-                  </span>
+                  {r.reviewCount > 0 && (
+                    <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-foreground">
+                      <Star className="h-3.5 w-3.5 fill-star text-star" />
+                      {r.rating}
+                    </span>
+                  )}
                 </Link>
               ))}
             </div>

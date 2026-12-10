@@ -92,10 +92,12 @@ export function DishCard({ item }: { item: MenuItem }) {
             <p className="truncate text-sm font-bold text-primary">
               {item.isBuffetOnly ? t("dishCard.buffetIncluded") : formatKz(item.price ?? 0)}
             </p>
-            <p className="flex items-center gap-1 text-xs text-muted-foreground">
-              {restaurant?.rating ?? "—"}
-              <Star className="h-3 w-3 fill-star text-star" />
-            </p>
+            {(restaurant?.reviewCount ?? 0) > 0 && (
+              <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                {restaurant?.rating}
+                <Star className="h-3 w-3 fill-star text-star" />
+              </p>
+            )}
           </div>
           {!item.isBuffetOnly && (
             <button

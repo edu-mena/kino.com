@@ -192,10 +192,12 @@ function DishOverview() {
                   {restaurant.cuisine} · {restaurant.neighborhood}
                 </p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1 font-semibold text-foreground">
-                    <Star className="h-3.5 w-3.5 fill-star text-star" />
-                    {restaurant.rating}
-                  </span>
+                  {restaurant.reviewCount > 0 && (
+                    <span className="flex items-center gap-1 font-semibold text-foreground">
+                      <Star className="h-3.5 w-3.5 fill-star text-star" />
+                      {restaurant.rating}
+                    </span>
+                  )}
                   {distanceFromDeviceKm(deviceCoords, restaurant) != null && (
                     <span className="flex items-center gap-1">
                       <MapPin className="h-3.5 w-3.5" />

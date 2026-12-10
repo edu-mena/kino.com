@@ -213,10 +213,12 @@ function RestaurantDetail() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
         {/* Ancorados nos cantos do hero (não no fluxo com o nome) — um nome
             comprido não fica mais espremido por causa destes selos. */}
-        <span className="absolute left-4 top-4 z-10 flex items-center gap-1 whitespace-nowrap rounded-full bg-background/90 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur">
-          <Star className="h-3.5 w-3.5 fill-star text-star" />
-          {restaurant.rating} ({restaurant.reviewCount})
-        </span>
+        {restaurant.reviewCount > 0 && (
+          <span className="absolute left-4 top-4 z-10 flex items-center gap-1 whitespace-nowrap rounded-full bg-background/90 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur">
+            <Star className="h-3.5 w-3.5 fill-star text-star" />
+            {restaurant.rating} ({restaurant.reviewCount})
+          </span>
+        )}
         {paused && (
           <div className="absolute right-4 top-4 z-10 flex flex-col items-end gap-1.5">
             <span className="whitespace-nowrap rounded-full bg-background/90 px-3 py-1.5 text-xs font-semibold text-destructive backdrop-blur">
@@ -419,11 +421,13 @@ function RestaurantDetail() {
             <h2 className="font-display text-lg font-bold text-foreground">
               {t("restaurantDetail.reviewsTitle")}
             </h2>
-            <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Star className="h-4 w-4 fill-star text-star" />
-              <span className="font-semibold text-foreground">{restaurant.rating}</span>·{" "}
-              {t("restaurantDetail.reviewsCount", { count: restaurant.reviewCount })}
-            </span>
+            {restaurant.reviewCount > 0 && (
+              <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                <Star className="h-4 w-4 fill-star text-star" />
+                <span className="font-semibold text-foreground">{restaurant.rating}</span>·{" "}
+                {t("restaurantDetail.reviewsCount", { count: restaurant.reviewCount })}
+              </span>
+            )}
           </div>
 
           {shownReviews.length === 0 ? (

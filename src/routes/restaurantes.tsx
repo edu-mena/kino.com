@@ -336,10 +336,12 @@ function Restaurantes() {
                   <div className="p-5">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                       <h2 className="truncate font-display text-lg font-bold">{r.name}</h2>
-                      <span className="flex shrink-0 items-center gap-1 rounded-full bg-surface px-2 py-1 text-xs font-bold">
-                        <Star className="h-3.5 w-3.5 fill-star text-star" />
-                        {r.rating}
-                      </span>
+                      {r.reviewCount > 0 && (
+                        <span className="flex shrink-0 items-center gap-1 rounded-full bg-surface px-2 py-1 text-xs font-bold">
+                          <Star className="h-3.5 w-3.5 fill-star text-star" />
+                          {r.rating}
+                        </span>
+                      )}
                     </div>
                     <p className="truncate text-sm text-muted-foreground">{r.cuisine}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">

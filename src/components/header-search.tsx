@@ -446,8 +446,12 @@ function RestaurantResultRow({
         <p className="truncate text-xs text-muted-foreground">{restaurant.cuisine}</p>
       </div>
       <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-muted-foreground">
-        <Star className="h-3.5 w-3.5 fill-star text-star" />
-        {restaurant.rating}
+        {restaurant.reviewCount > 0 && (
+          <>
+            <Star className="h-3.5 w-3.5 fill-star text-star" />
+            {restaurant.rating}
+          </>
+        )}
         <ChevronRight className="h-4 w-4 text-brand" />
       </span>
     </Link>
