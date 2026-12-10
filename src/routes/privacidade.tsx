@@ -25,7 +25,7 @@ function Privacidade() {
       <PageHeading eyebrow="Legal" title="Política de Privacidade" />
 
       <LegalDocument
-        updatedAt="30 de setembro de 2026"
+        updatedAt="10 de dezembro de 2026"
         intro={
           <p>
             Esta política explica que dados a Luku recolhe quando usa o site ou as apps, para que
@@ -52,6 +52,17 @@ function Privacidade() {
             <strong>Automaticamente:</strong> endereço IP e tipo de dispositivo/navegador — usados
             para segurança (ex.: detetar tentativas de acesso indevido ao painel de gestão) e para
             perceber falhas técnicas, nunca para publicidade.
+          </p>
+          <p>
+            <strong>Na app para telemóvel, só com a sua autorização:</strong> a{" "}
+            <strong>localização</strong> do aparelho, apenas com a app aberta, para mostrar
+            restaurantes perto de si e preencher a morada de entrega (a morada fica no pedido ou nas
+            suas moradas guardadas; a posição em si não fica na sua conta); um{" "}
+            <strong>identificador de notificações</strong> do aparelho, para lhe enviar avisos sobre
+            os seus pedidos e reservas; e a <strong>câmara</strong>, só para ler o QR Code da mesa —
+            a imagem não sai do telemóvel. Também pode escolher fotos ou PDF (por exemplo, um
+            comprovativo) para anexar a um pedido. Pode retirar estas autorizações a qualquer
+            momento nas definições do telemóvel.
           </p>
         </LegalSection>
 
@@ -91,8 +102,15 @@ function Privacidade() {
           </p>
           <p>
             <strong>Fornecedores técnicos que operam a plataforma em nosso nome</strong> (alojamento
-            do servidor, armazenamento de imagens, envio de email) — só têm acesso ao estritamente
-            necessário para o serviço funcionar, nunca podem usar os seus dados para outro fim.
+            do servidor, armazenamento de imagens, envio de email, entrega de notificações — o
+            Firebase Cloud Messaging, da Google — e atualizações em tempo real) — só têm acesso ao
+            estritamente necessário para o serviço funcionar, nunca podem usar os seus dados para
+            outro fim.
+          </p>
+          <p>
+            <strong>Serviços de mapas baseados no OpenStreetMap</strong> (pesquisa de moradas e
+            cálculo de trajetos) — recebem o texto da morada que pesquisa ou as coordenadas do ponto
+            no mapa, nunca o seu nome nem os seus contactos.
           </p>
           <p>Nunca vendemos os seus dados a terceiros nem os usamos para publicidade externa.</p>
         </LegalSection>

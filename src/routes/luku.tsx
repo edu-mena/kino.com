@@ -29,7 +29,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useTranslation } from "@/i18n";
-import { useIsIosApp } from "@/lib/platform";
+import { useIsCustomerOnlyApp, useIsIosApp } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/luku")({
@@ -96,6 +96,9 @@ function ExpandableIllustration({
 
 function Luku() {
   const iosApp = useIsIosApp();
+  // App Android: só a parte de cliente — sem o que a Luku oferece aos
+  // restaurantes (gestão, registo). Ver isCustomerOnlyApp.
+  const customerOnlyApp = useIsCustomerOnlyApp();
   const videoSectionRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -183,7 +186,9 @@ function Luku() {
           {/* Coluna esquerda: imagem + "Restaurantes perto de si" coladas,
               como um só cartão — a imagem enche a largura da coluna e toda a
               altura entre as duas linhas até tocar no cartão verde. */}
-          <div className="col-span-2 row-span-3 flex flex-col overflow-hidden rounded-[2rem]">
+          <div
+            className={`col-span-2 flex flex-col overflow-hidden rounded-[2rem] ${customerOnlyApp ? "row-span-2" : "row-span-3"}`}
+          >
             <button
               type="button"
               onClick={scrollToVideo}
@@ -232,21 +237,29 @@ function Luku() {
             className="col-span-1 row-span-1"
           />
 
-          <ExpandableIllustration
-            src={media("luku.illustration3Image", GUEST_MEDIA_DEFAULTS["luku.illustration3Image"])}
-            alt={gt("luku.illustration3Alt")}
-            title={gt("luku.illustration3Title")}
-            description={gt("luku.illustration3Description")}
-            className="col-span-2 row-span-1"
-          />
+          {/* "Gestão para o restaurante… direto da app": não é verdade na
+              app Android, que não tem o painel do restaurante. */}
+          {!customerOnlyApp && (
+            <ExpandableIllustration
+              src={media(
+                "luku.illustration3Image",
+                GUEST_MEDIA_DEFAULTS["luku.illustration3Image"],
+              )}
+              alt={gt("luku.illustration3Alt")}
+              title={gt("luku.illustration3Title")}
+              description={gt("luku.illustration3Description")}
+              className="col-span-2 row-span-1"
+            />
+          )}
         </div>
       </section>
 
       {/* Call to action */}
       <section className="mx-auto mb-20 mt-16 max-w-6xl px-4 md:px-6">
         <div className="grid gap-4 md:grid-cols-2">
-          {/* App iOS: sem convite a registar restaurantes (3.1.1). */}
-          {!iosApp && (
+          {/* Apps iOS e Android: sem convite a registar restaurantes
+              (App Store 3.1.1, pagamentos do Google Play). */}
+          {!iosApp && !customerOnlyApp && (
             <div className="flex flex-col items-start gap-4 rounded-[2rem] bg-surface p-8 sm:p-10">
               <h2 className="font-display text-2xl font-extrabold text-primary sm:text-3xl">
                 {gt("luku.ctaRestaurantTitle")}
@@ -317,29 +330,31 @@ function Luku() {
               </Link>
             </div>
 
-            <div className="flex flex-col rounded-[2rem] border border-border bg-card p-6 sm:p-8">
-              <h3 className="font-display text-lg font-bold text-primary">
-                {gt("luku.forRestaurantsTitle")}
-              </h3>
-              <ul className="mt-4 space-y-3">
-                {forRestaurants.map((item) => (
-                  <li key={item.text} className="flex items-start gap-3">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-background text-brand">
-                      <item.icon className="h-4 w-4" />
-                    </span>
-                    <span className="pt-1.5 text-sm text-foreground">{item.text}</span>
-                  </li>
-                ))}
-              </ul>
-              {!iosApp && (
-                <Link
-                  to="/parceiros"
-                  className="mt-6 inline-flex items-center gap-1 self-start rounded-full bg-brand px-6 py-3 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90"
-                >
-                  {gt("luku.restaurantLogin")} <ArrowRight className="h-4 w-4" />
-                </Link>
-              )}
-            </div>
+            {!customerOnlyApp && (
+              <div className="flex flex-col rounded-[2rem] border border-border bg-card p-6 sm:p-8">
+                <h3 className="font-display text-lg font-bold text-primary">
+                  {gt("luku.forRestaurantsTitle")}
+                </h3>
+                <ul className="mt-4 space-y-3">
+                  {forRestaurants.map((item) => (
+                    <li key={item.text} className="flex items-start gap-3">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-background text-brand">
+                        <item.icon className="h-4 w-4" />
+                      </span>
+                      <span className="pt-1.5 text-sm text-foreground">{item.text}</span>
+                    </li>
+                  ))}
+                </ul>
+                {!iosApp && (
+                  <Link
+                    to="/parceiros"
+                    className="mt-6 inline-flex items-center gap-1 self-start rounded-full bg-brand px-6 py-3 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90"
+                  >
+                    {gt("luku.restaurantLogin")} <ArrowRight className="h-4 w-4" />
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
 
           <div

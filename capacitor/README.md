@@ -6,7 +6,15 @@ correr** — o servidor de `npm run dev` na rede local, ou um ambiente
 publicado. Chega para testar o produto como aplicativo (splash, ícone,
 botão «voltar» do Android, base para push/GPS mais tarde).
 
-- `appId`: `com.luku.app` · `appName`: `Luku`
+- Pacote Android: `com.luku.app` (em `android/app/build.gradle`, no Firebase e
+  no Google Play) · bundle iOS: `ao.luku.app` (o `appId` do
+  `capacitor.config.ts`, registado na Apple) · `appName`: `Luku`
+- A app **Android é só de cliente** (Google Play): sem painel nem login de
+  restaurante, área de sistema ou registo de parceiros. Ver
+  `docs/google-play/README.md`.
+- Android mínimo: **8.0** — `minSdkVersion = 26` em `android/variables.gradle`
+  (o `cap add android` gera 24, mas o leitor de QR, `@capacitor/barcode-scanner`,
+  não compila abaixo de 26; repor se `android/` for recriado).
 - Projeto nativo Android em `android/`, iOS em `ios/` — **nenhum dos dois
   versionado** (regeneram-se com `npx cap add android` / `npx cap add
 ios`). Config comum em `capacitor.config.ts` (raiz).
@@ -18,7 +26,10 @@ ios`). Config comum em `capacitor.config.ts` (raiz).
 
 ## O que instalar (uma vez)
 
-1. **JDK 17** (Temurin/Adoptium ou o que vem com o Android Studio).
+1. **JDK 21** (Temurin/Adoptium, ou o `jbr-21` que o Android Studio descarrega
+   para `~/.jdks`). O Java 25 que vem com o Android Studio recente **não
+   serve**: o Gradle 8.14 falha com "Unsupported class file major version
+   69". Apontar `JAVA_HOME` para o 21 antes de `gradlew`.
 2. **Android Studio** — inclui o Android SDK, plataformas e um emulador.
    Alternativa sem IDE: `commandlinetools` + `sdkmanager`.
 3. Definir `ANDROID_HOME` (ou `ANDROID_SDK_ROOT`) e ter `platform-tools` no
@@ -554,7 +565,12 @@ O código já cumpre as regras que dependem dele: apagar conta na app
 (`/perfil`) e página pública `/eliminar-conta`, "Iniciar sessão com Apple"
 na app iOS, denunciar conteúdo e bloquear utilizadores, página própria sem
 rede (`server.errorPath` → `capacitor/www/offline.html`), app iOS sem
-preços da subscrição dos restaurantes. Falta, fora do código:
+preços da subscrição dos restaurantes, app Android só de cliente. Falta,
+fora do código:
+
+**Google Play:** passo a passo completo (AAB, login Google com o SHA-1 da
+chave do Play, ficha da loja, segurança dos dados, teste fechado) em
+`docs/google-play/README.md`.
 
 ### Iniciar sessão com Apple (iOS)
 

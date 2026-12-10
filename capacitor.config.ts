@@ -19,6 +19,9 @@ const serverUrl = process.env.CAP_SERVER_URL?.trim();
 const isDevHttpServer = !!serverUrl?.startsWith("http://");
 
 const config: CapacitorConfig = {
+  // Bundle ID da app iOS (registado na Apple). O Android usa `com.luku.app`,
+  // fixo em `android/app/build.gradle` (Firebase, cliente OAuth, Google
+  // Play): o `cap sync` não o muda, e não pode mudar depois de publicado.
   appId: "ao.luku.app",
   appName: "Luku",
   webDir: "capacitor/www",

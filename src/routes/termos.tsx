@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import icon from "@/assets/icon.png";
 import { LegalDocument, LegalSection } from "@/components/legal-page";
 import { PageHeading, PageShell, SiteHeader } from "@/components/site-shell";
+import { useIsCustomerOnlyApp } from "@/lib/platform";
 
 export const Route = createFileRoute("/termos")({
   head: () => ({
@@ -20,6 +21,9 @@ export const Route = createFileRoute("/termos")({
 });
 
 function Termos() {
+  // App Android: o mesmo texto, mas sem o link para o registo de parceiros
+  // (não existe na app — ver isCustomerOnlyApp).
+  const customerOnlyApp = useIsCustomerOnlyApp();
   return (
     <PageShell header={<SiteHeader variant="guestHome" />} footer={null} showMobileTabBar={false}>
       <PageHeading eyebrow="Legal" title="Termos de Serviço" />
@@ -53,11 +57,18 @@ function Termos() {
           </p>
           <p>
             <strong>Restaurantes parceiros</strong> não se registam sozinhos: uma conta só é criada
-            depois de a Luku aprovar um pedido de parceria (ver{" "}
-            <Link to="/parceiros" className="font-semibold text-primary hover:underline">
-              /parceiros
-            </Link>
-            ), com email e senha próprios. O dono do restaurante pode convidar outros membros da
+            depois de a Luku aprovar um pedido de parceria
+            {!customerOnlyApp && (
+              <>
+                {" "}
+                (ver{" "}
+                <Link to="/parceiros" className="font-semibold text-primary hover:underline">
+                  /parceiros
+                </Link>
+                )
+              </>
+            )}
+            , com email e senha próprios. O dono do restaurante pode convidar outros membros da
             equipa e é responsável pelo que essa equipa publica ou altera em nome do restaurante.
           </p>
         </LegalSection>

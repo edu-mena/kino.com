@@ -1,10 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  Navigate,
   Outlet,
   createRootRouteWithContext,
   HeadContent,
   Scripts,
   useRouter,
+  useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -22,6 +24,7 @@ import { CartProvider } from "../lib/cart";
 import { CompaniesProvider } from "../lib/companies";
 import { LocationProvider } from "../lib/location";
 import { AuthProvider, useAuth } from "../lib/auth";
+import { isRestaurantOrSystemPath, useIsCustomerOnlyApp } from "../lib/platform";
 import { MenuAdminProvider } from "../lib/menu-admin";
 import { PendingShareProvider } from "../lib/pending-share";
 import { PreferencesProvider } from "../lib/preferences";
@@ -102,7 +105,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
  * home e o cardápio público tinham isto, o resto das páginas não). */
 function AuthGate({ children }: { children: ReactNode }) {
   const { isLoading } = useAuth();
+  const customerOnlyApp = useIsCustomerOnlyApp();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   if (isLoading) return <AppSkeleton />;
+  // App Android (Google Play): só a parte de cliente. Painel e login do
+  // restaurante, área de sistema e registo de parceiros não existem lá —
+  // um link ou notificação antiga que aponte para eles volta ao início.
+  // Ver isCustomerOnlyApp.
+  if (customerOnlyApp && isRestaurantOrSystemPath(pathname)) return <Navigate to="/" replace />;
   return <>{children}</>;
 }
 

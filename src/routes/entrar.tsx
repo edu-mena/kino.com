@@ -8,6 +8,7 @@ import { Logo } from "@/components/logo";
 import { useTranslation } from "@/i18n";
 import { ApiError, useAuth } from "@/lib/auth";
 import { isAppleSignInAvailable } from "@/lib/apple-identity";
+import { useIsCustomerOnlyApp } from "@/lib/platform";
 import { consumePostLoginRedirect } from "@/lib/post-login-redirect";
 
 export const Route = createFileRoute("/entrar")({
@@ -64,6 +65,7 @@ function Entrar() {
   // servidor e cliente dentro da app iOS.
   const [appleAvailable, setAppleAvailable] = useState(false);
   useEffect(() => setAppleAvailable(isAppleSignInAvailable()), []);
+  const customerOnlyApp = useIsCustomerOnlyApp();
   const { loginWithGoogle, loginWithApple } = useAuth();
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -191,12 +193,15 @@ function Entrar() {
           </Link>
         </p>
 
-        <p className="mt-2 text-center text-sm text-muted-foreground">
-          {t("entrar.restaurantOwnerNotice")}{" "}
-          <Link to="/admin/entrar" className="font-bold text-primary">
-            {t("entrar.restaurantOwnerCta")}
-          </Link>
-        </p>
+        {/* App Android: sem login de restaurante (ver isCustomerOnlyApp). */}
+        {!customerOnlyApp && (
+          <p className="mt-2 text-center text-sm text-muted-foreground">
+            {t("entrar.restaurantOwnerNotice")}{" "}
+            <Link to="/admin/entrar" className="font-bold text-primary">
+              {t("entrar.restaurantOwnerCta")}
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );

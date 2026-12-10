@@ -3,7 +3,7 @@ import { Quote, Star, Store, UtensilsCrossed, Users } from "lucide-react";
 import icon from "@/assets/icon.png";
 import { PageHeading, PageShell, SiteHeader } from "@/components/site-shell";
 import { useTranslation } from "@/i18n";
-import { useIsIosApp } from "@/lib/platform";
+import { useIsCustomerOnlyApp, useIsIosApp } from "@/lib/platform";
 import { formatCount } from "@/lib/format";
 import { useGuestContent, useSiteContentPublic, useSiteStats } from "@/lib/site-content";
 
@@ -40,6 +40,7 @@ const partners = [
 
 function Sobre() {
   const iosApp = useIsIosApp();
+  const customerOnlyApp = useIsCustomerOnlyApp();
   const { t } = useTranslation();
   const { content } = useSiteContentPublic();
   // Títulos/botões editáveis em /sistema/conteudo → "Páginas públicas".
@@ -206,8 +207,9 @@ function Sobre() {
           em /luku (virar parceiro ou entrar como cliente). */}
       <section className="mx-auto mb-20 mt-14 max-w-6xl px-4 md:px-6">
         <div className="grid gap-4 md:grid-cols-2">
-          {/* App iOS: sem convite a registar restaurantes (3.1.1). */}
-          {!iosApp && (
+          {/* Apps iOS e Android: sem convite a registar restaurantes
+              (App Store 3.1.1, pagamentos do Google Play). */}
+          {!iosApp && !customerOnlyApp && (
             <div className="flex flex-col items-start gap-4 rounded-[2rem] bg-surface p-8 sm:p-10">
               <h2 className="font-display text-2xl font-extrabold text-primary sm:text-3xl">
                 {gt("luku.ctaRestaurantTitle")}
