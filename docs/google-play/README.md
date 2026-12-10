@@ -53,9 +53,9 @@ nem mudança de plano. Se um dia se quiser a iOS também só de cliente, basta
       (é a causa de rejeição mais provável).
 - [ ] **Push Android.** Web push confirmado nos dois sentidos no teste do passo 9; o
       push Android (FCM) só se confirma no telemóvel, com `push:check <email>`.
-- [ ] **Restaurantes visíveis.** A 10/12/2026 só 1 restaurante é público; os 39
-      do menus.ao estão por ativar em `/sistema/importados`. Uma app quase vazia
-      arrisca a rejeição por "funcionalidade mínima": ativar antes de enviar.
+- [x] **Restaurantes visíveis** (10/12/2026): 28 do menus.ao em montra
+      (`menus-ao:showcase --min-photos=5`: cardápio e fotos, sem pedidos nem
+      reservas) + a Dona Antónia = 29 públicos. Os outros 11 ficam escondidos.
 - [ ] **Testar num telemóvel real**, com o AAB instalado pela faixa de teste
       interno: login Google, pedido ao Luku Demo, notificação, leitor de QR,
       localização, modo avião (deve aparecer a página "sem ligação"), botão
