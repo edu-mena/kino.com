@@ -350,3 +350,102 @@ test('o ficheiro de coordenadas do menus.ao tem os 39 restaurantes', function ()
         expect($row['lat'] === null)->toBe($row['precision'] === 'nenhuma');
     }
 });
+
+test('menus-ao:showcase põe em montra os que têm fotos: públicos, sem pedidos, reservas, dono nem emails', function () {
+    Password::shouldReceive('sendResetLink')->never();
+    fakeMenusAo();
+    $this->artisan('menus-ao:import', ['slugs' => ['casa-exemplo'], '--delay' => 0])->assertSuccessful();
+    $restaurant = importedRestaurant();
+
+    // Pede mais fotos do que as 3 que tem: fica escondido.
+    $this->artisan('menus-ao:showcase', ['--min-photos' => 4])
+        ->expectsOutputToContain('0 em montra; 1 sem fotos suficientes')
+        ->assertSuccessful();
+    $this->artisan('menus-ao:showcase', ['--dry-run' => true])
+        ->expectsOutputToContain('[ensaio] 1 em montra')
+        ->assertSuccessful();
+    expect($restaurant->fresh()->is_published)->toBeFalse();
+
+    $this->artisan('menus-ao:showcase')->expectsOutputToContain('1 em montra')->assertSuccessful();
+
+    $restaurant->refresh();
+    expect($restaurant->is_published)->toBeTrue()
+        ->and($restaurant->fulfillment_modes)->toBe([])
+        ->and($restaurant->accepts_reservations)->toBeFalse()
+        ->and($restaurant->subscription()->exists())->toBeFalse()
+        ->and($restaurant->staff()->exists())->toBeFalse()
+        ->and($restaurant->import->activated_at)->toBeNull();
+
+    $this->getJson('/api/v1/restaurants')->assertJsonFragment(['name' => 'Casa do Exemplo']);
+    $this->getJson("/api/v1/restaurants/{$restaurant->uuid}")
+        ->assertOk()
+        ->assertJsonPath('data.fulfillmentModes', [])
+        ->assertJsonPath('data.acceptsReservations', false);
+
+    // Continua por ativar em /sistema/importados.
+    $operator = User::factory()->systemOperator()->create();
+    $this->actingAs($operator, 'sanctum')
+        ->getJson('/api/v1/system/imported-restaurants')
+        ->assertJsonPath('counts.pending', 1);
+
+    // Correr de novo não repete nada.
+    $this->artisan('menus-ao:showcase')->expectsOutputToContain('0 em montra')->assertSuccessful();
+});
+
+test('um restaurante em montra ativa-se normalmente quando o dono adere', function () {
+    Password::shouldReceive('sendResetLink')->once()->andReturn('reset-link-sent');
+    fakeMenusAo();
+    $this->artisan('menus-ao:import', ['slugs' => ['casa-exemplo'], '--delay' => 0])->assertSuccessful();
+    $this->artisan('menus-ao:showcase')->assertSuccessful();
+    $restaurant = importedRestaurant();
+    $operator = User::factory()->systemOperator()->create();
+
+    $this->actingAs($operator, 'sanctum')
+        ->postJson("/api/v1/system/imported-restaurants/{$restaurant->uuid}/activate", [
+            'owner_name' => 'Dono Exemplo', 'owner_email' => 'dono.exemplo@gmail.com',
+        ])
+        ->assertOk();
+
+    $restaurant->refresh();
+    expect($restaurant->import->activated_at)->not->toBeNull()
+        ->and($restaurant->subscription->status)->toBe('trial')
+        // Os pedidos e as reservas ficam para o dono ligar no painel.
+        ->and($restaurant->fulfillment_modes)->toBe([]);
+
+    $this->actingAs($operator, 'sanctum')
+        ->postJson("/api/v1/system/imported-restaurants/{$restaurant->uuid}/activate", [
+            'owner_name' => 'Outro', 'owner_email' => 'outro@example.com',
+        ])
+        ->assertStatus(422);
+
+    // Ativado é do dono: a montra nunca lhe mexe.
+    $this->artisan('menus-ao:showcase', ['--undo' => true])->expectsOutputToContain('0 escondidos de novo')->assertSuccessful();
+    expect($restaurant->fresh()->is_published)->toBeTrue();
+});
+
+test('descartar um restaurante em montra tira-o do ar; --undo esconde os restantes', function () {
+    fakeMenusAo();
+    $this->artisan('menus-ao:import', ['slugs' => ['casa-exemplo'], '--delay' => 0])->assertSuccessful();
+    $this->artisan('menus-ao:showcase')->assertSuccessful();
+    $restaurant = importedRestaurant();
+
+    $this->artisan('menus-ao:showcase', ['--undo' => true])->expectsOutputToContain('1 escondidos de novo')->assertSuccessful();
+    $restaurant->refresh();
+    expect($restaurant->is_published)->toBeFalse()
+        ->and($restaurant->fulfillment_modes)->toBeNull()
+        ->and($restaurant->accepts_reservations)->toBeTrue();
+
+    $this->artisan('menus-ao:showcase')->assertSuccessful();
+    $operator = User::factory()->systemOperator()->create();
+    $this->actingAs($operator, 'sanctum')
+        ->deleteJson("/api/v1/system/imported-restaurants/{$restaurant->uuid}")
+        ->assertStatus(204);
+
+    $this->getJson('/api/v1/restaurants')->assertJsonMissing(['name' => 'Casa do Exemplo']);
+
+    // Repor volta a pô-lo por ativar, escondido.
+    $this->actingAs($operator, 'sanctum')
+        ->postJson("/api/v1/system/imported-restaurants/{$restaurant->uuid}/restore")
+        ->assertOk();
+    expect(Restaurant::query()->findOrFail($restaurant->id)->is_published)->toBeFalse();
+});

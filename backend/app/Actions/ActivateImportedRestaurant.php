@@ -16,6 +16,10 @@ use Illuminate\Support\Facades\DB;
  *
  * Os contactos recolhidos na importação são privados; só passam para o
  * perfil público se o operador o escolher aqui.
+ *
+ * Um restaurante "em montra" (`menus-ao:showcase`: público mas sem pedidos
+ * nem reservas) também se ativa aqui. Os pedidos e as reservas continuam
+ * desligados até o dono os ligar no painel.
  */
 class ActivateImportedRestaurant
 {
@@ -26,8 +30,13 @@ class ActivateImportedRestaurant
      */
     public function handle(Restaurant $restaurant, array $data): Restaurant
     {
-        abort_if($restaurant->is_published, 422, 'Este restaurante já está ativo.');
         $import = $restaurant->import;
+        // Ativo = já tem dono. Em montra (publicado, sem `activated_at`) ainda não.
+        abort_if(
+            $import?->activated_at !== null || ($restaurant->is_published && ! $import),
+            422,
+            'Este restaurante já está ativo.',
+        );
         abort_if($import?->discarded_at !== null, 422, 'Este restaurante foi descartado.');
 
         DB::transaction(function () use ($restaurant, $data, $import) {

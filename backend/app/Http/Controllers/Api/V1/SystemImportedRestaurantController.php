@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MenuItem;
 use App\Models\Restaurant;
 use App\Models\RestaurantImport;
+use App\Support\RestaurantIndexCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -98,17 +99,21 @@ class SystemImportedRestaurantController extends Controller
         return response()->json(['data' => $this->row($restaurant->import->setRelation('restaurant', $restaurant))]);
     }
 
-    /** Descartar: sai da lista de "por ativar" e nunca mais é reimportado
-     * (até ser reposto). Um restaurante já ativo não se descarta aqui. */
+    /** Descartar: sai da lista de "por ativar" (e da montra, se lá estiver)
+     * e nunca mais é reimportado (até ser reposto). Um restaurante já ativo,
+     * com dono, não se descarta aqui. */
     public function destroy(Request $request, Restaurant $restaurant): JsonResponse
     {
         $this->assertOperator($request);
         $import = $restaurant->import;
         abort_unless($import, 404);
-        abort_if($restaurant->is_published, 422, 'Um restaurante já ativo não pode ser descartado aqui.');
+        abort_if($import->activated_at !== null, 422, 'Um restaurante já ativo não pode ser descartado aqui.');
 
         $import->update(['discarded_at' => now()]);
+        // Se estava em montra, ao repor volta escondido (por ativar).
+        $restaurant->forceFill(['is_published' => false])->save();
         $restaurant->delete();
+        RestaurantIndexCache::forget();
 
         return response()->json(status: 204);
     }

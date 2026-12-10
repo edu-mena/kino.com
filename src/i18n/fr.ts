@@ -1244,6 +1244,8 @@ export const fr: Dictionary = {
         "Contacts récupérés sur menus.ao — seule l'équipe Luku les voit. À l'activation, vous choisissez ce qui devient public.",
       syncedAt: "Importé le",
       activatedAt: "Activé le",
+      showcase: "En vitrine",
+      showcaseHint: "Public, sans commandes ni réservations jusqu'à l'adhésion du propriétaire",
       skippedNoPrice: "Plats sans prix (non importés)",
       preview: "Voir la carte",
       activate: "Activer",

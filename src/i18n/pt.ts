@@ -1234,6 +1234,8 @@ export const pt = {
         "Contactos recolhidos do menus.ao — só a equipa Luku os vê. Ao ativar, escolhe o que fica público.",
       syncedAt: "Importado em",
       activatedAt: "Ativado em",
+      showcase: "Em montra",
+      showcaseHint: "Público, sem pedidos nem reservas, até o dono aderir",
       skippedNoPrice: "Pratos sem preço (não importados)",
       preview: "Ver cardápio",
       activate: "Ativar",

@@ -269,7 +269,14 @@ function SistemaImportados() {
                       {r.name}
                     </span>
                     <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                      {[r.cuisine, r.address ?? r.province].filter(Boolean).join(" · ")}
+                      {[
+                        // Em montra (menus-ao:showcase): público, ainda sem dono.
+                        r.isPublished && !r.activatedAt ? t("sistema.importados.showcase") : null,
+                        r.cuisine,
+                        r.address ?? r.province,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
                   </span>
                   <span className="flex items-center gap-1 pl-2 text-xs font-semibold text-foreground">
@@ -391,6 +398,16 @@ function SistemaImportados() {
                       <dd className="text-right font-semibold text-foreground">
                         {fmtDate(active.syncedAt)}
                       </dd>
+                      {active.isPublished && !active.activatedAt && (
+                        <>
+                          <dt className="text-muted-foreground">
+                            {t("sistema.importados.showcase")}
+                          </dt>
+                          <dd className="text-right font-semibold text-foreground">
+                            {t("sistema.importados.showcaseHint")}
+                          </dd>
+                        </>
+                      )}
                       {active.activatedAt && (
                         <>
                           <dt className="text-muted-foreground">
