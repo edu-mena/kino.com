@@ -1,0 +1,129 @@
+TESTE DO LUKU NA HOSTINGER (passo 9, tarefa 4)
+================================================
+
+Já verificado (2026-12-10)
+--------------------------
+- https://api.luku.ao/up ........................ 200 (0,54 s)
+- https://api.luku.ao/api/v1/restaurants ......... 200 (1,36 s); lista vazia, como esperado
+- /storage/ (logo do Tomato) ..................... 200 (0,84 s), Cache-Control: public, max-age=31536000, immutable
+- Fila: jobs 0, failed_jobs 0. Os emails de segurança do /sistema chegaram, por isso a fila e o SMTP já funcionam.
+
+Fazer um pedido NÃO envia email, só notificação e push. Os emails testam-se nas fases A e B.
+
+
+Preparação
+----------
+Usa 3 sessões separadas, para as contas não se misturarem:
+  1. OPERADOR    -> o browser de sempre, com sessão iniciada no /sistema
+  2. RESTAURANTE -> outro perfil do Chrome (ou outro browser)
+  3. CLIENTE     -> o Edge, ou o telemóvel (Chrome Android)
+
+Deixa aberto numa aba durante o teste todo:
+  Pusher -> Channels -> app "luku" -> Debug Console
+
+Em cada sessão no computador, abre o DevTools (F12) -> separador Network.
+
+
+A. Candidatura do restaurante de teste (testa a fila e o email)
+---------------------------------------------------------------
+1. Na sessão RESTAURANTE, sem sessão iniciada, vai a luku.ao/parceiros.
+2. Nome: "Restaurante Teste Luku". Email: um teu, que não seja de operador nem de cliente
+   (num Gmail serve teuemail+teste@gmail.com). Envia.
+3. No Network, abre o POST da candidatura -> Timing -> "Waiting for server response".
+   - 1 a 2 s: os emails vão depois da resposta. Está bem.
+   - mais de 4 s: o envio está dentro do pedido. PÁRA e avisa.
+4. Em menos de 1 a 2 minutos devem chegar:
+   - o email de confirmação, na caixa do candidato;
+   - o aviso "candidatura recebida", na caixa dos parceiros.
+
+
+B. Aprovar e entrar no painel
+-----------------------------
+1. Na sessão OPERADOR: luku.ao/sistema/parceiros -> aprova o "Restaurante Teste Luku".
+2. O email "definir senha" chega à caixa do candidato. Define a senha.
+3. Na sessão RESTAURANTE: entra no luku.ao com esse email e essa senha -> painel /admin.
+
+
+C. Preparar o painel (sessão RESTAURANTE)
+-----------------------------------------
+1. /admin/perfil:
+   - modos de atendimento: ativa "Levantamento";
+   - métodos de pagamento: ativa pelo menos um (ex.: Dinheiro);
+   - grava.
+2. /admin/cardapio: cria 1 prato, "Prato Teste", 1000 Kz, disponível. Põe-lhe uma foto pequena:
+   assim também se testa o upload para o disco da Hostinger. A foto tem de aparecer depois de gravar.
+3. /admin/notificacoes: ativa as notificações push e aceita o pedido do browser.
+4. Deixa aberto /admin/pedidos.
+5. Confirma que o tempo real está ligado:
+   - DevTools -> Network -> filtro "WS" -> recarrega a página;
+   - tem de aparecer uma ligação a ws-eu.pusher.com com estado 101;
+   - nas Messages dessa ligação: "pusher:connection_established" e
+     "pusher_internal:subscription_succeeded" em private-App.Models.Restaurant.<uuid>;
+   - no Debug Console do Pusher aparecem "Connection" e "Subscribed" para esse canal.
+
+
+D. Pedido do cliente (testa o tempo real, o push e a drenagem da fila)
+---------------------------------------------------------------------
+1. Na sessão CLIENTE: cria uma conta de cliente com outro email teu (ou com o Google).
+2. /perfil -> ativa as notificações push -> aceita o pedido do browser.
+3. Procura "Restaurante Teste Luku" -> junta o "Prato Teste" -> modo Levantamento,
+   "o mais cedo possível" -> confirma o pedido.
+4. Se estiveres no computador: Network -> POST .../orders -> Timing -> "Waiting for server response".
+   - 1 a 2 s: o push vai depois da resposta. Está bem.
+   - mais de 4 s: o push está dentro do pedido (litespeed_finish_request). PÁRA e avisa.
+5. Esperado em 2 a 3 s, sem recarregar nada:
+   - o pedido aparece em /admin/pedidos (sessão RESTAURANTE);
+   - no Debug Console aparece "API message" com o evento "notification.created"
+     no canal private-App.Models.Restaurant.<uuid>;
+   - chega a notificação push ao browser do restaurante.
+   Se o pedido só aparecer ao fim de cerca de 10 s, é o poll de reserva: o Pusher não está a
+   funcionar. Vê o ponto C.5.
+
+
+E. O restaurante responde e o cliente recebe
+--------------------------------------------
+1. Na sessão RESTAURANTE: aceita o pedido e escolhe o método de pagamento.
+2. Esperado em 2 a 3 s na sessão CLIENTE, sem recarregar:
+   - o estado do pedido muda;
+   - no Debug Console: "notification.created" em private-App.Models.User.<uuid>;
+   - chega a notificação push ao cliente.
+3. Avança os estados até ao fim (em preparação -> pronto -> levantado). Cada passo deve chegar
+   ao cliente da mesma forma.
+   Normal: quem faz a ação não recebe push dela. O restaurante não recebe push quando aceita.
+
+
+F. Fila e log (no SSH, 1 minuto depois do último passo)
+-------------------------------------------------------
+cd ~/luku/backend && /opt/alt/php83/usr/bin/php artisan tinker --execute 'echo json_encode(["jobs" => DB::table("jobs")->count(), "failed_jobs" => DB::table("failed_jobs")->count()]), PHP_EOL;' && grep -cE "\.(ERROR|CRITICAL)" storage/logs/laravel.log; tail -5 storage/logs/laravel.log | cut -c1-200
+
+Esperado: {"jobs":0,"failed_jobs":0}. Cola o resultado no chat.
+
+
+G. Arrumar
+----------
+Durante o teste, o "Restaurante Teste Luku" aparece nas listagens públicas.
+No fim decidimos se o apagamos com as contas de teste ou se o despublicamos.
+
+
+Se alguma coisa falhar
+----------------------
+- Não chega o push:
+    cd ~/luku/backend && /opt/alt/php83/usr/bin/php artisan push:check <email da conta>
+- Na consola do browser aparece "[echo] VITE_PUSHER_APP_KEY... não configuradas":
+    o build não apanhou as variáveis do hPanel. Volta a fazer o deploy do frontend.
+- "Este restaurante não aceita pedidos nesse modo": o modo Levantamento não ficou gravado (C.1).
+- "Este restaurante não aceita esse método de pagamento" ao aceitar: falta o método (C.1).
+
+
+Registo (preencher)
+-------------------
+Tempo do POST da candidatura ............ ____ s
+Emails A (confirmação + parceiros) ...... ____
+Email "definir senha" (B) ............... ____
+Foto do prato aparece (C.2) ............. ____
+Tempo do POST do pedido ................. ____ s
+Pedido no painel ao fim de .............. ____ s
+Push ao restaurante ao fim de ........... ____ s
+Push ao cliente ao fim de ............... ____ s
+Eventos no Debug Console do Pusher ...... ____
+Fila e log (F) .......................... ____

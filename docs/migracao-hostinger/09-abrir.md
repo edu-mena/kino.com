@@ -24,3 +24,8 @@
    - Memória: atualiza `kino-hostinger-migration.md` para concluída e anota, em `kino-notifications-push-state.md` e `kino-perf-findings-2026-10.md`, o que mudou: Pusher, fila na base de dados e imagens na Hostinger.
 
 ## Registo
+- 2026-12-10: `/up` 200 (0,54 s), `/restaurants` 200 (1,36 s), `/storage` 200 com `immutable`. Frontend com Pusher no ar pelo merge para o `master` (deploy automático).
+- Teste manual do utilizador (`teste_luku.txt`): candidatura, emails, painel, pedido com tempo real do Pusher e push nos dois sentidos, tudo OK. O restaurante do teste, "Dona Antónia", é real e fica.
+- Fila: `jobs` 0, `failed_jobs` 0. Log com 6 erros, todos antes do teste: acesso negado à base e SMTP (configuração dos passos 7 e 8B) e 4 × "[2002] Operation not permitted" na MariaDB em 24 s, às 05:55 de 10/12 (transitório; vigiar).
+- UptimeRobot: `api.luku.ao/up` e `luku.ao`, de 5 em 5 min. O `/up` não testa a base: um monitor em `/api/v1/restaurants?per_page=1` apanharia uma falha da MariaDB.
+- `backend/DEPLOY.md` com a secção Hostinger; memória atualizada. Pendente: GEP (o dono regista-se, depois `menu:import-file`) e "Luku Demo" (`store:demo-restaurant`) para o Google Play.

@@ -11,7 +11,7 @@ Faz um passo por sessão: cola o prompt do passo e, quando ele terminar, faz `/c
 - [x] 6: scripts de dados (exportar da Fly e reconstruir)
 - [x] 7: preparar a Hostinger e publicar em manutenção
 - [x] 8B: base reconstruída sem os dados da Fly (o 8A ainda é possível se a Fly reativar até 2027-01-09)
-- [ ] 9: abrir ao público, frontend e monitorização
+- [x] 9: abrir ao público, frontend e monitorização
 
 ## Tarefas tuas, em paralelo
 - **Antes do passo 1:** ver a versão do MariaDB da Hostinger. No SSH, `mysql -u u727672645_ymr -p -e "select version()"`, com a base que o site ymr já tem, ou no phpMyAdmin, onde aparece "Versão do servidor".
