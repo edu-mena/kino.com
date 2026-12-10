@@ -39,20 +39,23 @@ nem mudança de plano. Se um dia se quiser a iOS também só de cliente, basta
 
 ## 1. Antes de submeter (bloqueadores)
 
-- [ ] **API aberta.** A migração para a Hostinger (passo 9, `docs/migracao-hostinger/`)
+- [x] **API aberta** (10/12/2026). A migração para a Hostinger (passo 9, `docs/migracao-hostinger/`)
       tem de estar concluída: os revisores entram e fazem um pedido, e a app
       com a API em manutenção é rejeitada como "não funciona".
-- [ ] **Publicar o frontend** (push para `master` → `luku.ao`). A app carrega o
+- [x] **Publicar o frontend** (10/12/2026) (push para `master` → `luku.ao`). A app carrega o
       site, por isso as alterações desta pasta só valem depois do deploy.
-- [ ] **Restaurante de demonstração no servidor novo.** A base foi refeita no
+- [x] **Restaurante de demonstração no servidor novo** (criado a 10/12/2026; a senha de `revisao@luku.ao` está com o utilizador). A base foi refeita no
       passo 8B, por isso o "Luku Demo" tem de ser criado outra vez: no
       servidor, `php artisan store:demo-restaurant`. Os revisores fazem os
       pedidos de teste lá, nunca num restaurante real.
 - [ ] **Login Google na app.** Ver a secção 3: sem o SHA-1 da chave de
       assinatura do Google Play, o login falha na app instalada pela loja
       (é a causa de rejeição mais provável).
-- [ ] **Push.** No servidor, `php artisan push:check <email>`: confirmar
-      `FIREBASE_CREDENTIALS` no `.env` da Hostinger (estava só no Fly).
+- [ ] **Push Android.** Web push confirmado nos dois sentidos no teste do passo 9; o
+      push Android (FCM) só se confirma no telemóvel, com `push:check <email>`.
+- [ ] **Restaurantes visíveis.** A 10/12/2026 só 1 restaurante é público; os 39
+      do menus.ao estão por ativar em `/sistema/importados`. Uma app quase vazia
+      arrisca a rejeição por "funcionalidade mínima": ativar antes de enviar.
 - [ ] **Testar num telemóvel real**, com o AAB instalado pela faixa de teste
       interno: login Google, pedido ao Luku Demo, notificação, leitor de QR,
       localização, modo avião (deve aparecer a página "sem ligação"), botão
