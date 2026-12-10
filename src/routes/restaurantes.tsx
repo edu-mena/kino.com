@@ -35,6 +35,7 @@ import { distanceFromDeviceKm } from "@/lib/geo";
 import { useLocation } from "@/lib/location";
 import { byPersonalPopularity, usePersonalization } from "@/lib/personalize";
 import { computeRestaurantStatus } from "@/lib/restaurant-status";
+import { matchesSearch } from "@/lib/search-text";
 import { useSubscriptions } from "@/lib/subscriptions";
 import { useTranslation } from "@/i18n";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
@@ -128,10 +129,7 @@ function Restaurantes() {
 
   const filtered = useMemo(() => {
     const list = allRestaurants.filter((r) => {
-      const byQuery =
-        !debouncedQuery ||
-        r.name.toLowerCase().includes(debouncedQuery.toLowerCase()) ||
-        r.cuisine.toLowerCase().includes(debouncedQuery.toLowerCase());
+      const byQuery = matchesSearch(debouncedQuery, r.name, r.cuisine);
       const byNeighborhood = matchesLocation(r.neighborhood, neighborhood, myProvince);
       const byDelivery = !deliveryOnly || r.isDeliveryAvailable;
       return byQuery && byNeighborhood && byDelivery;
@@ -229,7 +227,7 @@ function Restaurantes() {
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
-            {filtered.length} {t("restaurantes.resultsSuffix")}
+            {filtered.length} {t("restaurantes.resultsSuffix", { count: filtered.length })}
           </p>
           <div className="flex items-center gap-2">
             <div className="inline-flex rounded-xl border border-border bg-card p-0.5">
@@ -362,14 +360,18 @@ function Restaurantes() {
                     </div>
                   </div>
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => setReservingRestaurant(r)}
-                  className="flex w-full items-center justify-center gap-1.5 border-t border-border py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/5"
-                >
-                  <CalendarCheck className="h-4 w-4" />
-                  {t("restaurantes.reserveTable")}
-                </button>
+                {/* Sem botão nos que não aceitam reservas (ex.: importados
+                    "em montra") — o diálogo só diria que não aceita. */}
+                {(r.acceptsReservations ?? true) && (
+                  <button
+                    type="button"
+                    onClick={() => setReservingRestaurant(r)}
+                    className="flex w-full items-center justify-center gap-1.5 border-t border-border py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/5"
+                  >
+                    <CalendarCheck className="h-4 w-4" />
+                    {t("restaurantes.reserveTable")}
+                  </button>
+                )}
               </div>
             );
           })}
@@ -420,7 +422,8 @@ function Restaurantes() {
             onClick={() => setFiltersOpen(false)}
             className="mt-6 w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
-            {t("restaurantes.seeRestaurants")} {filtered.length} {t("restaurantes.resultsSuffix")}
+            {t("restaurantes.seeRestaurants")} {filtered.length}{" "}
+            {t("restaurantes.resultsSuffix", { count: filtered.length })}
           </button>
         </DialogContent>
       </Dialog>

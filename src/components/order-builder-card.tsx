@@ -192,9 +192,11 @@ export function OrderBuilderCard({ aboveTabBar = false }: { aboveTabBar?: boolea
   const paused = !status.available || noOrderModes;
   const pausedMessage = noOrderModes
     ? t("orderBuilderCard.noOrderModes")
-    : status.reason === "closed"
-      ? t("orderBuilderCard.closedNow", { opensAt: status.opensAt ?? "" })
-      : t("orderBuilderCard.restaurantPaused");
+    : status.reason !== "closed"
+      ? t("orderBuilderCard.restaurantPaused")
+      : status.opensAt
+        ? t("orderBuilderCard.closedNow", { opensAt: status.opensAt })
+        : t("restaurantDetail.closedNowNoNext");
   // Sem modos nada é enviado (`paused`); "dinein" só para os cálculos.
   const mode: FulfillmentType =
     modeOverride && availableModes.includes(modeOverride)

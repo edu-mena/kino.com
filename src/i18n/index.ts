@@ -70,6 +70,21 @@ export function interpolate(text: string, vars?: Vars): string {
 }
 
 /**
+ * `lookup` com plural mínimo: com `{ count: 1 }` usa a variante
+ * `<chave>_one` quando existe (ex.: `results_one: "resultado"`); senão, e
+ * para qualquer outro número, a chave normal (o plural). Chega para
+ * "1 resultado" / "3 resultados" em pt/en/fr. Passar `count` sem
+ * `{count}` no texto também funciona: só escolhe a variante.
+ */
+export function lookupPlural(dict: Dictionary, path: string, vars?: Vars): string | undefined {
+  if (vars?.["count"] === 1) {
+    const one = lookup(dict, `${path}_one`);
+    if (one !== undefined) return one;
+  }
+  return lookup(dict, path);
+}
+
+/**
  * `t("entrega.eta")` → string traduzida na língua ativa (`Preferências` →
  * idioma), com fallback para português se a chave faltar numa tradução.
  * Conteúdo de dados (nomes de restaurantes/pratos, moradas, preços) nunca
@@ -94,7 +109,7 @@ export function useTranslation() {
   const dict = getDictionary(locale);
 
   const t = (path: string, vars?: Vars): string => {
-    const value = lookup(dict, path) ?? lookup(pt, path) ?? path;
+    const value = lookupPlural(dict, path, vars) ?? lookupPlural(pt, path, vars) ?? path;
     return interpolate(value, vars);
   };
 

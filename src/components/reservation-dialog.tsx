@@ -124,7 +124,11 @@ export function ReservationDialog({
     setPromoError(!applicable);
   };
 
-  const paused = !status.available;
+  // Só pausa manual e suspensão bloqueiam reservas. "Fechado agora" (fora
+  // do horário) não: a reserva é para outra data/hora, e o backend também
+  // não a recusa por isso (StoreReservationRequest só olha a
+  // `accepts_reservations`). `status.available` diz se aceita PEDIDOS agora.
+  const paused = !status.available && status.reason !== "closed";
   const accepts = restaurant.acceptsReservations ?? true;
   const capacity = totalSeats(restaurant.id);
   const slotMin = restaurant.reservationSlotMinutes ?? DEFAULT_SLOT_MIN;
@@ -190,9 +194,7 @@ export function ReservationDialog({
         {paused ? (
           <p className="mt-4 flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
-            {status.reason === "closed"
-              ? t("reservationDialog.closedNow", { opensAt: status.opensAt ?? "" })
-              : t("reservationDialog.paused")}
+            {t("reservationDialog.paused")}
           </p>
         ) : !accepts ? (
           <p className="mt-4 flex items-start gap-2 rounded-xl border border-border bg-surface p-3 text-xs text-muted-foreground">

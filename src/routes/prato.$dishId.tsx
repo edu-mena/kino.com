@@ -66,6 +66,7 @@ function DishDetail() {
   // Restaurante deste prato e "outros restaurantes com este prato" vêm do
   // catálogo real (live-catalog) — redesenha quando ele chega.
   useLiveCatalogVersion();
+  const restaurant = getRestaurant(item.restaurantId);
   const addToBill = useAddToBill();
   const { t } = useTranslation();
   const { isAvailable } = useMenuAdmin();
@@ -132,17 +133,19 @@ function DishDetail() {
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-brand">
-              {getRestaurant(item.restaurantId)?.name}
-            </p>
+            <p className="text-sm font-semibold text-brand">{restaurant?.name}</p>
             <h1 className="mt-1 text-3xl font-extrabold text-primary sm:text-4xl">{item.name}</h1>
+            {/* Sem avaliações ou sem tempo de preparo (pratos importados,
+                restaurantes novos), não mostra "★ 0" nem "0 min". */}
             <div className="mt-3 flex items-center gap-3 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1 font-semibold text-foreground">
-                <Star className="h-4 w-4 fill-star text-star" />
-                {getRestaurant(item.restaurantId)?.rating ?? "—"}
-              </span>
-              <span>{item.prepTimeMinutes} min de preparo</span>
-              <span>{item.portionInfo}</span>
+              {(restaurant?.reviewCount ?? 0) > 0 && (
+                <span className="flex items-center gap-1 font-semibold text-foreground">
+                  <Star className="h-4 w-4 fill-star text-star" />
+                  {restaurant?.rating}
+                </span>
+              )}
+              {item.prepTimeMinutes > 0 && <span>{item.prepTimeMinutes} min de preparo</span>}
+              {item.portionInfo && <span>{item.portionInfo}</span>}
             </div>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
 

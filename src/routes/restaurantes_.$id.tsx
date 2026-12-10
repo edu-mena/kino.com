@@ -145,11 +145,16 @@ function RestaurantDetail() {
 
   const paused = !status.available;
   const pausedReasonText =
-    status.reason === "closed"
-      ? t("restaurantDetail.closedNow", { opensAt: status.opensAt ?? "" })
-      : t("restaurantDetail.paused");
+    status.reason !== "closed"
+      ? t("restaurantDetail.paused")
+      : status.opensAt
+        ? t("restaurantDetail.closedNow", { opensAt: status.opensAt })
+        : t("restaurantDetail.closedNowNoNext");
   const suspended = status.reason === "suspended";
   const acceptsReservations = restaurant.acceptsReservations ?? true;
+  // Fora do horário continua a dar para reservar (é para outra hora) — só
+  // pausa manual e suspensão escondem os botões. Ver ReservationDialog.
+  const canReserve = acceptsReservations && (!paused || status.reason === "closed");
   const userProvince = userLocation ? addressProvince(userLocation.line2) : undefined;
   const outOfZone =
     restaurant.isDeliveryAvailable &&
@@ -287,7 +292,7 @@ function RestaurantDetail() {
                   : t("restaurantDetail.viewGalleryCta")}
               </button>
             )}
-            {acceptsReservations && !paused && (
+            {canReserve && (
               <button
                 type="button"
                 onClick={openReserveTable}
@@ -595,7 +600,7 @@ function RestaurantDetail() {
                     )}
                     <div className="mt-3 flex items-center justify-between gap-2">
                       <span className="text-sm font-bold text-primary">{formatKz(pkg.price)}</span>
-                      {acceptsReservations && !paused && (
+                      {canReserve && (
                         <button
                           type="button"
                           onClick={() => openReservePackage(pkg)}

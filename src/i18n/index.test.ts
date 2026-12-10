@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { en } from "./en";
 import { fr } from "./fr";
-import { interpolate, lookup } from "./index";
+import { interpolate, lookup, lookupPlural } from "./index";
 import { pt } from "./pt";
 
 /** Flattens a nested dictionary into dot-path keys, e.g. {a: {b: 1}} -> ["a.b"]. */
@@ -49,6 +49,22 @@ describe("lookup", () => {
 
   it("returns undefined when the path resolves through a non-object", () => {
     expect(lookup(pt, "common.cancel.nope")).toBeUndefined();
+  });
+});
+
+describe("lookupPlural", () => {
+  it("uses the _one variant when count is 1", () => {
+    expect(lookupPlural(pt, "search.resultsCount", { count: 1 })).toBe(pt.search.resultsCount_one);
+  });
+
+  it("uses the regular key for any other count", () => {
+    expect(lookupPlural(pt, "search.resultsCount", { count: 0 })).toBe(pt.search.resultsCount);
+    expect(lookupPlural(pt, "search.resultsCount", { count: 2 })).toBe(pt.search.resultsCount);
+    expect(lookupPlural(pt, "search.resultsCount")).toBe(pt.search.resultsCount);
+  });
+
+  it("falls back to the regular key when there is no _one variant", () => {
+    expect(lookupPlural(pt, "common.cancel", { count: 1 })).toBe(pt.common.cancel);
   });
 });
 

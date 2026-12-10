@@ -23,6 +23,7 @@ import { useCustomerRestaurants, useRestaurantServerSearch } from "@/data/use-re
 import { formatKz } from "@/lib/format";
 import { groupMenuItemsByName, type DishGroup } from "@/lib/group-dishes-by-name";
 import { useLocation } from "@/lib/location";
+import { matchesSearch } from "@/lib/search-text";
 import { useTranslation } from "@/i18n";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { recordSearchSignal } from "@/lib/taste-signals";
@@ -89,10 +90,7 @@ export function HeaderSearch() {
   const filteredExceptPrice = useMemo(() => {
     return items.filter((item) => {
       const restaurant = getRestaurant(item.restaurantId);
-      const byQuery =
-        !debouncedQuery ||
-        item.name.toLowerCase().includes(debouncedQuery.toLowerCase()) ||
-        restaurant?.name.toLowerCase().includes(debouncedQuery.toLowerCase());
+      const byQuery = matchesSearch(debouncedQuery, item.name, restaurant?.name);
       const byCategory = !category || item.category === category;
       const byNeighborhood = matchesLocation(restaurant?.neighborhood, neighborhood, myProvince);
       return byQuery && byCategory && byNeighborhood;
@@ -120,9 +118,8 @@ export function HeaderSearch() {
   // e preço são atributos do prato, não fazem sentido aqui. Sem texto,
   // mostra todos os da zona escolhida.
   const matchedRestaurants = useMemo(() => {
-    const q = debouncedQuery.toLowerCase();
     return restaurants.filter((r) => {
-      const byQuery = !q || r.name.toLowerCase().includes(q) || r.cuisine.toLowerCase().includes(q);
+      const byQuery = matchesSearch(debouncedQuery, r.name, r.cuisine);
       const byNeighborhood = matchesLocation(r.neighborhood, neighborhood, myProvince);
       return byQuery && byNeighborhood;
     });

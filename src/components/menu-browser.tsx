@@ -31,6 +31,7 @@ import { groupMenuItemsByName } from "@/lib/group-dishes-by-name";
 import { useLocation } from "@/lib/location";
 import { usePreferences } from "@/lib/preferences";
 import { buildRecommendedDishes } from "@/lib/recommend-dishes";
+import { matchesSearch } from "@/lib/search-text";
 import { translateMenuCategory, useTranslation } from "@/i18n";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { dishBehaviorScore, rotationJitter, usePersonalization } from "@/lib/personalize";
@@ -165,10 +166,7 @@ export function MenuBrowser({
             ? !!item.isBuffetOnly
             : item.category === active;
       const byRestaurant = !effectiveRestaurantId || item.restaurantId === effectiveRestaurantId;
-      const byQuery =
-        !debouncedQuery ||
-        item.name.toLowerCase().includes(debouncedQuery.toLowerCase()) ||
-        restaurant?.name.toLowerCase().includes(debouncedQuery.toLowerCase());
+      const byQuery = matchesSearch(debouncedQuery, item.name, restaurant?.name);
       const byNeighborhood =
         lockedRestaurantId || matchesLocation(restaurant?.neighborhood, neighborhood, myProvince);
       return byCat && byRestaurant && byQuery && byNeighborhood;
@@ -445,7 +443,7 @@ export function MenuBrowser({
             </div>
           )}
           <p className="text-sm text-muted-foreground">
-            {resultCount} {t("cardapio.results")}
+            {resultCount} {t("cardapio.results", { count: resultCount })}
           </p>
         </div>
         {!lockedRestaurantId && (
@@ -532,7 +530,8 @@ export function MenuBrowser({
             onClick={() => setFiltersOpen(false)}
             className="mt-4 w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
-            {t("cardapio.seeResults")} {filtered.length} {t("cardapio.results")}
+            {t("cardapio.seeResults")} {filtered.length}{" "}
+            {t("cardapio.results", { count: filtered.length })}
           </button>
         </DialogContent>
       </Dialog>

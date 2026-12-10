@@ -18,6 +18,10 @@ function MinhaPagina() {
 Com variáveis: `t("preferencias.confirmIngredientDescription", { query: "abc" })`
 substitui `{query}` no texto.
 
+Plural: com `{ count: 1 }`, `t()` usa a variante `<chave>_one` se existir
+(`resultsCount_one: "{count} resultado"`), senão a chave normal (o plural).
+A variante tem de existir nos três dicionários, como qualquer outra chave.
+
 ## Ficheiros
 
 - `pt.ts` — português, **idioma de referência**. A forma deste objeto é a
